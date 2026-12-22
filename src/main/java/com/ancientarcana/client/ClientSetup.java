@@ -3,6 +3,7 @@ package com.ancientarcana.client;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.particle.ArcaneParticle;
 import com.ancientarcana.client.render.*;
+import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.registry.ModEntities;
 import com.ancientarcana.registry.ModParticles;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -53,5 +55,11 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SPELL_VISUAL.get(), SpellVisualRenderer::new);
         event.registerEntityRenderer(ModEntities.RAISED_SKELETON.get(), SkeletonRenderer::new);
         event.registerEntityRenderer(ModEntities.RAISED_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void models(ModelEvent.RegisterAdditional event) {
+        event.register(ScriptoriumRenderer.BOOK);
     }
 }

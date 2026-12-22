@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -18,7 +19,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<ScriptoriumBlock> ANCIENT_SCRIPTORIUM = BLOCKS.register("ancient_scriptorium",
             () -> new ScriptoriumBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5f).sound(SoundType.WOOD)
-                    .noOcclusion().lightLevel(state -> state.getValue(ScriptoriumBlock.HAS_GRIMOIRE) ? 9 : 0)));
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(ScriptoriumBlock.HAS_GRIMOIRE) ? 9 : 0)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<ScriptoriumBlockEntity>> SCRIPTORIUM_ENTITY = BLOCK_ENTITIES.register("ancient_scriptorium",

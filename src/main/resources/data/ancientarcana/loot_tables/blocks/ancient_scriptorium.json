@@ -4,7 +4,8 @@
     {
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "ancientarcana:ancient_scriptorium" } ],
-      "conditions": [ { "condition": "minecraft:survives_explosion" } ]
+      "conditions": [ { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "ancientarcana:ancient_scriptorium", "properties": { "part": "main" } } ]
     }
   ]
 }

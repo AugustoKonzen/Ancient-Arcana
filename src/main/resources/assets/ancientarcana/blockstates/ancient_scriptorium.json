@@ -1,10 +1,10 @@
-{ "variants": {
-  "facing=north,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 0 },
-  "facing=east,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 90 },
-  "facing=south,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 180 },
-  "facing=west,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 270 },
-  "facing=north,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 0 },
-  "facing=east,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 90 },
-  "facing=south,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 180 },
-  "facing=west,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 270 }
-} }
+{ "multipart": [
+  { "when": { "part": "main", "facing": "north" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_main", "y": 0 } },
+  { "when": { "part": "main", "facing": "east" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_main", "y": 90 } },
+  { "when": { "part": "main", "facing": "south" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_main", "y": 180 } },
+  { "when": { "part": "main", "facing": "west" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_main", "y": 270 } },
+  { "when": { "part": "side", "facing": "north" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_side", "y": 0 } },
+  { "when": { "part": "side", "facing": "east" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_side", "y": 90 } },
+  { "when": { "part": "side", "facing": "south" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_side", "y": 180 } },
+  { "when": { "part": "side", "facing": "west" }, "apply": { "model": "ancientarcana:block/ancient_scriptorium_side", "y": 270 } }
+] }

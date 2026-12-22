@@ -1,5 +1,6 @@
 package com.ancientarcana.network;
 
+import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.block.ScriptoriumBlockEntity;
 import com.ancientarcana.magic.SpellEngine;
 import com.ancientarcana.magic.SpellFx;
@@ -32,6 +33,7 @@ public record LearnSpellPacket(BlockPos pos, ResourceLocation spell) implements 
         if (player.distanceToSqr(center) > 64 || !player.level().isLoaded(pos)) return;
         if (!(player.level().getBlockEntity(pos) instanceof ScriptoriumBlockEntity table) || !table.hasGrimoire()) return;
         if (SpellEngine.learn(player, wanted)) {
+            center = ScriptoriumBlock.center(table.getBlockState(), pos);
             SpellFx.sound(player.serverLevel(), center, SoundEvents.ENCHANTMENT_TABLE_USE, 1, 0.8f);
             player.serverLevel().sendParticles(ModParticles.GLYPH.get(), center.x, center.y + 0.8, center.z, 40, 0.5, 0.4, 0.5, 0.05);
         }

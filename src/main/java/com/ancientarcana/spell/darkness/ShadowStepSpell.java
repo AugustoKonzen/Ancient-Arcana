@@ -85,8 +85,8 @@ public final class ShadowStepSpell extends Spell {
         Vec3 previous = dash.from.lerp(dash.to, (double) dash.ticks / dash.duration);
         dash.ticks++;
         Vec3 current = dash.from.lerp(dash.to, (double) dash.ticks / dash.duration);
-        // Relative rotation keeps the player's camera free during the dash.
-        player.connection.teleport(current.x, current.y, current.z, 0, 0, EnumSet.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT));
+        // teleport() wants the absolute rotation and sends the difference: passing the current one leaves the camera free.
+        player.connection.teleport(current.x, current.y, current.z, player.getYRot(), player.getXRot(), EnumSet.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT));
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
 

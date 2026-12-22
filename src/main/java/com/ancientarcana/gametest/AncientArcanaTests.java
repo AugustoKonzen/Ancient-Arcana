@@ -3,6 +3,7 @@ package com.ancientarcana.gametest;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.block.ScriptoriumBlockEntity;
+import com.ancientarcana.block.ScriptoriumPart;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.entity.RaisedMinion;
 import com.ancientarcana.magic.*;
@@ -16,7 +17,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -46,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -215,6 +219,27 @@ public final class AncientArcanaTests {
         magic.setMana(0);
         check(cast(player, "earthquake") && cast(player, "earthquake"), "Creative casting was restricted");
         near(magic.naturalMaxMana(), 100, "creative casting is not practice");
+        finish(helper, player);
+    }
+
+    @GameTest(template = ARENA)
+    public static void leavingCreativeDropsUnknownSelection(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        PlayerMagic magic = MagicCapability.get(player);
+        magic.learn(spell("fireball"));
+        player.setGameMode(GameType.CREATIVE);
+        magic.select(spell("earthquake"));
+        SpellEngine.tick(player);
+        check(magic.selected() == spell("earthquake"), "Creative lost its selection");
+        player.setGameMode(GameType.SURVIVAL);
+        SpellEngine.tick(player);
+        check(magic.selected() == null, "Unknown spell stayed selected in survival");
+
+        player.setGameMode(GameType.CREATIVE);
+        magic.select(spell("fireball"));
+        player.setGameMode(GameType.SURVIVAL);
+        SpellEngine.tick(player);
+        check(magic.selected() == spell("fireball"), "Learned spell was deselected");
         finish(helper, player);
     }
 
@@ -479,7 +504,32 @@ public final class AncientArcanaTests {
         });
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 200)
+    @GameTest(template = ARENA)
+    public static void shadowStepKeepsTheCamera(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        PlayerMagic magic = master(player);
+        // The client adds these packet rotations to its camera, so they must all be zero.
+        List<ClientboundPlayerPositionPacket> moves = new ArrayList<>();
+        player.connection = new ServerGamePacketListenerImpl(player.server, new Connection(PacketFlow.SERVERBOUND), player) {
+            @Override
+            public void send(Packet<?> packet) {
+                if (packet instanceof ClientboundPlayerPositionPacket move) moves.add(move);
+                super.send(packet);
+            }
+        };
+        player.setYRot(-60);
+        player.setXRot(-20);
+        check(cast(player, "shadow_step"), "not cast");
+        for (int i = 0; i < 20 && magic.dash != null; i++) SpellEngine.tick(player);
+        check(magic.dash == null && !moves.isEmpty(), "The dash did not run");
+        for (ClientboundPlayerPositionPacket move : moves) {
+            near(move.getYRot(), 0, "camera yaw change");
+            near(move.getXRot(), 0, "camera pitch change");
+        }
+        near(player.getYRot(), -60, "yaw");
+        near(player.getXRot(), -20, "pitch");
+        finish(helper, player);
+    }    @GameTest(template = ARENA, timeoutTicks = 200)
     public static void raiseDeadTable(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         PlayerMagic magic = master(player);
@@ -502,10 +552,13 @@ public final class AncientArcanaTests {
             check(minions.stream().allMatch(m -> m.getType() == ModEntities.RAISED_SKELETON.get()), "Only skeletons were enabled");
             check(!minions.get(0).canAttack(player) && !Targeting.canHarm(player, minions.get(0)), "Minions must be allies");
             check(!minions.get(0).hurt(player.damageSources().mobAttack(minions.get(1)), 5), "Minions must not hurt each other");
+            // The saved test world may still hold drops of natural mobs.
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).forEach(ItemEntity::discard);
             minions.forEach(m -> m.hurt(m.damageSources().playerAttack(player), 1000));
         });
         helper.runAfterDelay(90, () -> {
-            check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "Minions dropped items");
+            var items = helper.getLevel().getEntitiesOfClass(ItemEntity.class, area);
+            check(items.isEmpty(), "Minions dropped items: " + items.stream().map(i -> i.getItem() + " at " + i.position().subtract(helper.absoluteVec(Vec3.ZERO))).toList());
             check(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, area).isEmpty(), "Minions dropped experience");
             finish(helper, player);
         });
@@ -526,16 +579,89 @@ public final class AncientArcanaTests {
 
     // ------------------------------------------------------------------ scriptorium, crafting and tower
 
+    /** Uses the item on the floor at (5, 12); looking east, the table grows to the north. */
+    private static void placeScriptorium(GameTestHelper helper, ServerPlayer player) {
+        BlockPos floor = helper.absolutePos(new BlockPos(5, 1, 12));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ANCIENT_SCRIPTORIUM.get()));
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false));
+    }
+
+    private static int dropped(GameTestHelper helper, BlockPos pos, net.minecraft.world.item.Item item) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3)).stream()
+                .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    @GameTest(template = ARENA)
+    public static void scriptoriumNeedsRoomForBothHalves(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos clicked = new BlockPos(5, 2, 12), left = clicked.north(), right = clicked.south();
+        helper.setBlock(left, Blocks.STONE);
+        placeScriptorium(helper, player);
+        helper.assertBlockProperty(clicked, ScriptoriumBlock.PART, ScriptoriumPart.SIDE);
+        helper.assertBlockProperty(right, ScriptoriumBlock.PART, ScriptoriumPart.MAIN);
+        helper.setBlock(right, Blocks.STONE);
+        helper.assertBlockPresent(Blocks.AIR, clicked);
+        placeScriptorium(helper, player);
+        helper.assertBlockPresent(Blocks.AIR, clicked);
+        check(player.getMainHandItem().getCount() == 1, "Item was used without room");
+        finish(helper, player);
+    }
+
+    @GameTest(template = ARENA)
+    public static void scriptoriumBreaksAsOne(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 12));
+        for (GameType mode : new GameType[]{GameType.SURVIVAL, GameType.CREATIVE}) for (BlockPos broken : new BlockPos[]{pos, pos.north()}) {
+            player.setGameMode(mode);
+            placeScriptorium(helper, player);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ANCIENT_GRIMOIRE.get()));
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertBlockProperty(new BlockPos(5, 2, 11), ScriptoriumBlock.HAS_GRIMOIRE, true);
+            player.gameMode.destroyBlock(broken);
+            String when = " in " + mode + " at " + broken;
+            check(helper.getLevel().getBlockState(pos).isAir() && helper.getLevel().getBlockState(pos.north()).isAir(), "A half was left" + when);
+            int tables = dropped(helper, pos, ModItems.ANCIENT_SCRIPTORIUM.get()), books = dropped(helper, pos, ModItems.ANCIENT_GRIMOIRE.get());
+            check(tables == (mode == GameType.SURVIVAL ? 1 : 0) && books == 1, "Dropped " + tables + " tables and " + books + " books" + when);
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3)).forEach(ItemEntity::discard);
+        }
+        finish(helper, player);
+    }
+
+    /** Walks two laps around the table: the book must keep facing the reader without ever spinning the long way. */
+    @GameTest(template = ARENA)
+    public static void grimoireFollowsTheReader(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        placeScriptorium(helper, player);
+        BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 12));
+        var state = helper.getLevel().getBlockState(pos);
+        var table = (ScriptoriumBlockEntity) helper.getLevel().getBlockEntity(pos);
+        Vec3 center = ScriptoriumBlock.center(state, pos);
+        for (int step = 0; step <= 160; step++) {
+            double angle = step * Math.PI / 40;
+            Vec3 reader = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            player.setPos(center.x + reader.x * 2.5, pos.getY(), center.z + reader.z * 2.5);
+            ScriptoriumBlockEntity.animate(helper.getLevel(), pos, state, table);
+            check(Math.abs(table.bookYaw(1) - table.bookYaw(0)) < 0.2, "Book jumped at step " + step);
+            Vec3 front = new Vec3(0, 0, -1).yRot(table.bookYaw(1));
+            check(front.dot(reader) > 0.9, "Book looks away at step " + step + ": " + front + " vs " + reader);
+        }
+        finish(helper, player);
+    }
+
     @GameTest(template = ARENA)
     public static void scriptoriumStoresTheGrimoire(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 12));
-        helper.setBlock(5, 2, 12, ModBlocks.ANCIENT_SCRIPTORIUM.get());
+        placeScriptorium(helper, player);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ANCIENT_GRIMOIRE.get()));
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         check(player.getMainHandItem().isEmpty(), "Book was not inserted");
         helper.assertBlockProperty(new BlockPos(5, 2, 12), ScriptoriumBlock.HAS_GRIMOIRE, true);
+        helper.assertBlockProperty(new BlockPos(5, 2, 11), ScriptoriumBlock.HAS_GRIMOIRE, true);
+        hit = new BlockHitResult(Vec3.atCenterOf(pos.north()), Direction.UP, pos.north(), false); // the other half works too
 
         // Sneaking returns the book even with another item in hand.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
@@ -543,6 +669,7 @@ public final class AncientArcanaTests {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         check(player.getInventory().contains(new ItemStack(ModItems.ANCIENT_GRIMOIRE.get())), "Book was not returned");
         helper.assertBlockProperty(new BlockPos(5, 2, 12), ScriptoriumBlock.HAS_GRIMOIRE, false);
+        helper.assertBlockProperty(new BlockPos(5, 2, 11), ScriptoriumBlock.HAS_GRIMOIRE, false);
         check(helper.getLevel().getBlockEntity(pos) instanceof ScriptoriumBlockEntity table && !table.hasGrimoire(), "Table still holds the book");
         finish(helper, player);
     }

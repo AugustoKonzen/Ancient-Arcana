@@ -101,6 +101,7 @@ public final class SpellEngine {
         double max = MagicStats.maxMana(player, magic);
         if (magic.isManaUninitialised()) magic.setMana(max);
 
+        dropUnknownSelection(player, magic);
         magic.tickCooldowns();
         if (magic.dash != null) ShadowStepSpell.tickDash(player, magic);
         if (magic.channel != null) tickChannel(player, magic);
@@ -121,6 +122,15 @@ public final class SpellEngine {
             magic.lastSyncedMana = magic.mana();
             Network.toPlayer(player, new ManaPacket(magic.mana(), magic.naturalMaxMana() - AAConfig.BASE_MANA.get()));
         }
+    }
+
+    /** Creative may select any spell; back in survival or adventure, one that was never learned is deselected. */
+    private static void dropUnknownSelection(ServerPlayer player, PlayerMagic magic) {
+        Spell spell = magic.selected();
+        if (spell == null || magic.knows(spell) || player.getAbilities().instabuild || player.isSpectator()) return;
+        endChannel(player);
+        magic.select(null);
+        sync(player);
     }
 
     private static void tickChannel(ServerPlayer player, PlayerMagic magic) {
