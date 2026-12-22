@@ -1,0 +1,7 @@
+{
+  "type": "ancientarcana:ancient_mage_tower",
+  "biomes": "#ancientarcana:has_structure/ancient_mage_tower",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

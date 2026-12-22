@@ -1,0 +1,137 @@
+package com.ancientarcana.event;
+
+import com.ancientarcana.AncientArcana;
+import com.ancientarcana.block.ScriptoriumBlock;
+import com.ancientarcana.magic.*;
+import com.ancientarcana.registry.ModBlocks;
+import com.ancientarcana.spell.Spells;
+import com.ancientarcana.spell.darkness.RaiseDeadSpell;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Life cycle of the player's magic state and head catalysts. */
+@Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID)
+public final class PlayerEvents {
+    private PlayerEvents() {}
+
+    @Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
+        @SubscribeEvent
+        public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+            event.register(PlayerMagic.class);
+        }
+    }
+
+    @SubscribeEvent
+    public static void attach(AttachCapabilitiesEvent<Entity> event) {
+        if (!(event.getObject() instanceof Player)) return;
+        MagicCapability.Provider provider = new MagicCapability.Provider();
+        event.addCapability(MagicCapability.KEY, provider);
+        event.addListener(provider::invalidate);
+    }
+
+    @SubscribeEvent
+    public static void clone(PlayerEvent.Clone event) {
+        Player original = event.getOriginal();
+        original.reviveCaps();
+        PlayerMagic copy = MagicCapability.get(event.getEntity());
+        copy.load(MagicCapability.get(original).save());
+        if (event.isWasDeath()) copy.setShield(0);
+        original.invalidateCaps();
+    }
+
+    @SubscribeEvent
+    public static void login(PlayerEvent.PlayerLoggedInEvent event) { sync(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) { sync(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void changeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            MagicCapability.get(player).dash = null;
+            SpellEngine.endChannel(player);
+        }
+        sync(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        // The interrupted channel still pays its cooldown.
+        if (event.getEntity() instanceof ServerPlayer player) SpellEngine.endChannel(player);
+    }
+
+    private static void sync(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) SpellEngine.sync(serverPlayer);
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (event.player instanceof ServerPlayer player) SpellEngine.tick(player);
+        else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
+    }
+
+    @SubscribeEvent
+    public static void commands(RegisterCommandsEvent event) {
+        ArcanaCommand.register(event.getDispatcher());
+    }
+
+    // ------------------------------------------------------------------ interactions
+
+    @SubscribeEvent
+    public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (state.is(ModBlocks.ANCIENT_SCRIPTORIUM.get()) && state.getValue(ScriptoriumBlock.HAS_GRIMOIRE)) {
+            // Sneaking with an item in hand normally skips the block; taking the book back must always work.
+            event.setUseBlock(Event.Result.ALLOW);
+            return;
+        }
+        if (offerCatalyst(event.getEntity(), event.getItemStack())) {
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (offerCatalyst(event.getEntity(), event.getItemStack())) {
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+        }
+    }
+
+    /** Sneak + use a head to enable that creature for Raise Dead. */
+    private static boolean offerCatalyst(Player player, ItemStack stack) {
+        String kind = stack.is(Items.SKELETON_SKULL) ? RaiseDeadSpell.SKELETON : stack.is(Items.ZOMBIE_HEAD) ? RaiseDeadSpell.ZOMBIE : null;
+        if (kind == null || !player.isSecondaryUseActive()) return false;
+        PlayerMagic magic = MagicCapability.get(player);
+        if (!magic.knows(Spells.get(AncientArcana.id("raise_dead"))) || magic.catalysts().contains(kind)) return false;
+        if (player instanceof ServerPlayer serverPlayer) {
+            magic.catalysts().add(kind);
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            player.displayClientMessage(Component.translatable("message.ancientarcana.catalyst." + kind), true);
+            SpellFx.around(serverPlayer.serverLevel(), ParticleTypes.SOUL, player, 25, 0.05);
+            SpellFx.sound(serverPlayer.serverLevel(), player.position(), SoundEvents.SOUL_ESCAPE, 3, 0.5f);
+            SpellEngine.sync(serverPlayer);
+        }
+        return true;
+    }
+}

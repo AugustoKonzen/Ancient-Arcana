@@ -1,0 +1,74 @@
+package com.ancientarcana.client.render;
+
+import com.ancientarcana.AncientArcana;
+import com.ancientarcana.entity.SpellVisual;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+
+public final class SpellVisualRenderer extends EntityRenderer<SpellVisual> {
+    private static final ResourceLocation CIRCLE = AncientArcana.id("textures/entity/summoning_circle.png");
+    private static final BlockState SPIKE = Blocks.POINTED_DRIPSTONE.defaultBlockState();
+    private final BlockRenderDispatcher blocks;
+
+    public SpellVisualRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        blocks = context.getBlockRenderDispatcher();
+    }
+
+    @Override
+    public void render(SpellVisual entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        float age = entity.tickCount + partialTick;
+        float left = entity.lifetime() - age;
+        float width = entity.visualWidth(), height = entity.visualHeight();
+        pose.pushPose();
+        switch (entity.kind()) {
+            case SPIKE -> {
+                // Bursts out in 3 ticks and sinks back in the last 6.
+                float shown = Mth.clamp(Math.min(age / 3, left / 6), 0, 1);
+                pose.translate(0, (shown - 1) * height, 0);
+                pose.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
+                float half = height / 2;
+                spikePart(pose, buffers, light, width, half, 0, DripstoneThickness.FRUSTUM);
+                spikePart(pose, buffers, light, width, half, half, DripstoneThickness.TIP);
+            }
+            case ICE -> {
+                pose.scale(width, height, width);
+                pose.translate(-0.5, 0, -0.5);
+                blocks.renderSingleBlock(Blocks.ICE.defaultBlockState(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            }
+            case CIRCLE -> {
+                float shown = Mth.clamp(Math.min(age / 8, left / 8), 0, 1);
+                pose.translate(0, 0.03, 0);
+                pose.mulPose(Axis.YP.rotationDegrees(age * 4));
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.scale(width * shown, width * shown, 1);
+                Quads.square(pose, buffers.getBuffer(RenderType.entityTranslucent(CIRCLE)), 0xF000F0, (int) (255 * shown));
+            }
+        }
+        pose.popPose();
+        super.render(entity, yaw, partialTick, pose, buffers, light);
+    }
+
+    private void spikePart(PoseStack pose, MultiBufferSource buffers, int light, float width, float height, float y, DripstoneThickness part) {
+        pose.pushPose();
+        pose.translate(0, y, 0);
+        pose.scale(width, height, width);
+        pose.translate(-0.5, 0, -0.5);
+        blocks.renderSingleBlock(SPIKE.setValue(PointedDripstoneBlock.THICKNESS, part), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+    }
+
+    @Override public ResourceLocation getTextureLocation(SpellVisual entity) { return CIRCLE; }
+}

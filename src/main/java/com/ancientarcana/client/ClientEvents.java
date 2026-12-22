@@ -1,0 +1,126 @@
+package com.ancientarcana.client;
+
+import com.ancientarcana.AncientArcana;
+import com.ancientarcana.client.screen.SpellMenuScreen;
+import com.ancientarcana.magic.CastingFocus;
+import com.ancientarcana.magic.MagicCapability;
+import com.ancientarcana.network.CastPacket;
+import com.ancientarcana.network.Network;
+import com.ancientarcana.registry.ModTags;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+
+import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Translates input into cast requests. The server decides whether anything really happens. */
+@Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID, value = Dist.CLIENT)
+public final class ClientEvents {
+    private static final Method BLOCK_USE = ObfuscationReflectionHelper.findMethod(BlockBehaviour.class, "m_6227_",
+            BlockState.class, Level.class, BlockPos.class, Player.class, InteractionHand.class, BlockHitResult.class);
+    private static final Map<Class<?>, Boolean> INTERACTIVE = new ConcurrentHashMap<>();
+    private static boolean holding;
+
+    private ClientEvents() {}
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            holding = false;
+            return;
+        }
+        while (ClientSetup.SPELL_MENU.consumeClick()) {
+            if (mc.screen == null) mc.setScreen(new SpellMenuScreen());
+        }
+        boolean clicked = false;
+        while (ClientSetup.CAST.consumeClick()) clicked = true;
+        if (clicked && !holding && mc.screen == null && shouldCast(mc, player)) {
+            holding = true;
+            Network.toServer(new CastPacket(true));
+        }
+        if (holding && (!ClientSetup.CAST.isDown() || mc.screen != null)) {
+            holding = false;
+            Network.toServer(new CastPacket(false));
+        }
+    }
+
+    /** While casting shares the button with "use item", the vanilla action is suppressed. */
+    @SubscribeEvent
+    public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!event.isUseItem() || mc.player == null || !sharesUseKey(mc)) return;
+        if (holding || shouldCast(mc, mc.player)) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void hideShadows(RenderPlayerEvent.Pre event) {
+        if (ClientHooks.isShadow(event.getEntity().getId())) event.setCanceled(true);
+    }
+
+    private static boolean sharesUseKey(Minecraft mc) {
+        return ClientSetup.CAST.getKey().equals(mc.options.keyUse.getKey());
+    }
+
+    private static boolean shouldCast(Minecraft mc, LocalPlayer player) {
+        if (!CastingFocus.canCast(player) || player.isHandsBusy() || MagicCapability.get(player).selected() == null) return false;
+        return !sharesUseKey(mc) || !targetsInteraction(mc, player);
+    }
+
+    /** Chests, doors, villagers and the like keep their normal right click; sneaking always casts. */
+    private static boolean targetsInteraction(Minecraft mc, LocalPlayer player) {
+        HitResult hit = mc.hitResult;
+        if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
+            BlockState state = player.level().getBlockState(blockHit.getBlockPos());
+            boolean scriptorium = state.is(com.ancientarcana.registry.ModBlocks.ANCIENT_SCRIPTORIUM.get());
+            return scriptorium || !player.isSecondaryUseActive() && isInteractive(state);
+        }
+        if (hit instanceof EntityHitResult entityHit && !player.isSecondaryUseActive()) {
+            Entity entity = entityHit.getEntity();
+            boolean ownPet = entity instanceof OwnableEntity owned && player.getUUID().equals(owned.getOwnerUUID());
+            return entity instanceof Merchant || entity instanceof Saddleable || entity instanceof ArmorStand || ownPet
+                    || !(entity instanceof LivingEntity); // boats, minecarts, item frames...
+        }
+        return false;
+    }
+
+    /** A block is interactive when its class (vanilla or modded) overrides BlockBehaviour#use. */
+    private static boolean isInteractive(BlockState state) {
+        if (state.is(ModTags.CAST_THROUGH)) return false;
+        return INTERACTIVE.computeIfAbsent(state.getBlock().getClass(), type -> {
+            try {
+                return type.getMethod(BLOCK_USE.getName(), BLOCK_USE.getParameterTypes()).getDeclaringClass() != BlockBehaviour.class;
+            } catch (NoSuchMethodException e) {
+                return false;
+            }
+        });
+    }
+}

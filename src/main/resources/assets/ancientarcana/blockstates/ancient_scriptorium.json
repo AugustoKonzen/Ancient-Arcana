@@ -1,0 +1,10 @@
+{ "variants": {
+  "facing=north,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 0 },
+  "facing=east,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 90 },
+  "facing=south,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 180 },
+  "facing=west,has_grimoire=false": { "model": "ancientarcana:block/ancient_scriptorium", "y": 270 },
+  "facing=north,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 0 },
+  "facing=east,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 90 },
+  "facing=south,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 180 },
+  "facing=west,has_grimoire=true": { "model": "ancientarcana:block/ancient_scriptorium_open", "y": 270 }
+} }

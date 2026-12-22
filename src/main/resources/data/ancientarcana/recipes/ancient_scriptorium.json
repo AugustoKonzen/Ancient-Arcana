@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["PPP", "LGL", "L L"],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "L": { "tag": "minecraft:logs" },
+    "G": { "item": "ancientarcana:ancient_grimoire" }
+  },
+  "result": { "item": "ancientarcana:ancient_scriptorium" }
+}
