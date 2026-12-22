@@ -5,6 +5,7 @@ import com.ancientarcana.network.ManaPacket;
 import com.ancientarcana.network.MagicSyncPacket;
 import com.ancientarcana.network.Network;
 import com.ancientarcana.registry.ModEffects;
+import com.ancientarcana.spell.School;
 import com.ancientarcana.spell.Spell;
 import com.ancientarcana.spell.SpellContext;
 import com.ancientarcana.spell.darkness.ShadowStepSpell;
@@ -105,6 +106,7 @@ public final class SpellEngine {
         magic.tickCooldowns();
         if (magic.dash != null) ShadowStepSpell.tickDash(player, magic);
         if (magic.channel != null) tickChannel(player, magic);
+        Displacement.tickFlight(player, magic);
         if (magic.fallGuard > 0) {
             magic.fallGuard--;
             // The guard ends on landing; the first ticks are skipped because the leap may start on the ground.
@@ -159,13 +161,22 @@ public final class SpellEngine {
     /** Tries to learn a spell, consuming its ingredients. The caller must have validated the scriptorium. */
     public static boolean learn(ServerPlayer player, Spell spell) {
         PlayerMagic magic = MagicCapability.get(player);
-        if (magic.knows(spell)) return false;
+        if (magic.knows(spell) || spell.school() == School.UNORTHODOX) return false;
         if (!player.getAbilities().instabuild) {
             if (!meetsRequirements(magic, spell) || !hasIngredients(player.getInventory(), spell)) return false;
             consume(player.getInventory(), spell);
         }
         magic.learn(spell);
         magic.addProgression(spell.studyBonus());
+        if (magic.selected() == null) magic.select(spell);
+        sync(player);
+        return true;
+    }
+
+    /** Learns an unorthodox spell from its thome: no requirements, but no study bonus either. @return false if already known */
+    public static boolean learnUnorthodox(ServerPlayer player, Spell spell) {
+        PlayerMagic magic = MagicCapability.get(player);
+        if (spell.school() != School.UNORTHODOX || !magic.learn(spell)) return false;
         if (magic.selected() == null) magic.select(spell);
         sync(player);
         return true;
@@ -209,7 +220,7 @@ public final class SpellEngine {
         inventory.setChanged();
     }
 
-    /** Spells the player may currently cast. */
+    /** Spells the player may currently cast. Creative gives all of them, the unorthodox ones included. */
     public static List<Spell> available(net.minecraft.world.entity.player.Player player) {
         PlayerMagic magic = MagicCapability.get(player);
         boolean creative = player.getAbilities().instabuild;

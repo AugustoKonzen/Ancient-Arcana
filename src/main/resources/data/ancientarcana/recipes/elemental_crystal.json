@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["EFE", "WAI", "ESE"],
+  "key": {
+    "E": { "item": "ancientarcana:elemental_essence" },
+    "F": { "item": "ancientarcana:fire_essence" },
+    "I": { "item": "ancientarcana:frozen_essence" },
+    "W": { "item": "ancientarcana:wind_essence" },
+    "A": { "item": "ancientarcana:earthen_essence" },
+    "S": { "item": "ancientarcana:storm_essence" }
+  },
+  "result": { "item": "ancientarcana:elemental_crystal" }
+}

@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/fire_seal" },
+  "lit=true": { "model": "ancientarcana:block/fire_seal_active" }
+} }

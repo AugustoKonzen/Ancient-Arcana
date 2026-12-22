@@ -3,6 +3,7 @@ package com.ancientarcana.spell;
 import com.ancientarcana.spell.darkness.*;
 import com.ancientarcana.spell.elemental.*;
 import com.ancientarcana.spell.light.*;
+import com.ancientarcana.spell.unorthodox.*;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -38,6 +39,16 @@ public final class Spells {
         register(new ShadowStepSpell());
         register(new SoulHarvestSpell());
         register(new RaiseDeadSpell());
+
+        register(new ChickenmancySpell());
+        register(new MinorInconvenienceSpell());
+        register(YeetSpell.normal());
+        register(new ExchangeSpell());
+        register(new SummonAnvilSpell());
+        register(new RandomTeleportSpell());
+        register(new LevitateSpell());
+        register(new FishSpell());
+        register(YeetSpell.greater());
     }
 
     public static void register(Spell spell) {
@@ -46,6 +57,11 @@ public final class Spells {
 
     public static Collection<Spell> all() {
         return Collections.unmodifiableCollection(BY_ID.values());
+    }
+
+    /** The spells anyone may hear about; leaves out the unorthodox ones. */
+    public static List<Spell> taught() {
+        return BY_ID.values().stream().filter(s -> s.school() != School.UNORTHODOX).toList();
     }
 
     public static List<Spell> ofSchool(School school) {

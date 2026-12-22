@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [
+        { "type": "minecraft:item", "name": "ancientarcana:elemental_essence", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] }
+      ] },
+    { "rolls": 1, "entries": [
+        { "type": "minecraft:item", "name": "ancientarcana:ancient_elemental_fragment" }
+      ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.2 } ] },
+    { "rolls": 1, "entries": [
+        { "type": "minecraft:item", "name": "ancientarcana:elemental_crystal" }
+      ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.05 } ] }
+  ]
+}

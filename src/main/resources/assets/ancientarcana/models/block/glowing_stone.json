@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "particle": "#base" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 16, 16], "faces": { "down": { "texture": "#base", "cullface": "down" }, "up": { "texture": "#base", "cullface": "up" }, "north": { "texture": "#base", "cullface": "north" }, "south": { "texture": "#base", "cullface": "south" }, "west": { "texture": "#base", "cullface": "west" }, "east": { "texture": "#base", "cullface": "east" } } },
+    { "from": [0, 0, 0], "to": [16, 16, 16], "shade": false, "faces": { "down": { "texture": "#glow", "cullface": "down", "forge_data": { "block_light": 15, "sky_light": 15 } }, "up": { "texture": "#glow", "cullface": "up", "forge_data": { "block_light": 15, "sky_light": 15 } }, "north": { "texture": "#glow", "cullface": "north", "forge_data": { "block_light": 15, "sky_light": 15 } }, "south": { "texture": "#glow", "cullface": "south", "forge_data": { "block_light": 15, "sky_light": 15 } }, "west": { "texture": "#glow", "cullface": "west", "forge_data": { "block_light": 15, "sky_light": 15 } }, "east": { "texture": "#glow", "cullface": "east", "forge_data": { "block_light": 15, "sky_light": 15 } } } }
+  ]
+}

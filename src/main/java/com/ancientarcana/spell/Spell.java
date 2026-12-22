@@ -69,7 +69,12 @@ public abstract class Spell {
     public final double defaultCooldown() { return def.cooldown; }
     public final Map<String, Double> defaultParams() { return Collections.unmodifiableMap(def.params); }
 
-    public final int requiredMana() { return AAConfig.spell(this).requiredMana().get(); }
+    /** Zero for unorthodox spells, which only need their thome. */
+    public final int requiredMana() {
+        var value = AAConfig.spell(this).requiredMana();
+        return value == null ? 0 : value.get();
+    }
+
     public final double manaCost() { return AAConfig.spell(this).manaCost().get(); }
     public final double cooldownSeconds() { return AAConfig.spell(this).cooldownSeconds().get(); }
 

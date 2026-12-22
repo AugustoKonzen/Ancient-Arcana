@@ -6,6 +6,8 @@ import com.ancientarcana.enchantment.PowerEnchantment;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.spell.Element;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -19,6 +21,7 @@ import java.util.Map;
 public final class ModEnchantments {
     public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, AncientArcana.MOD_ID);
     public static final EnchantmentCategory SPELL_GLOVE = EnchantmentCategory.create("ANCIENTARCANA_SPELL_GLOVE", item -> item instanceof AncientSpellGloveItem);
+    public static final EnchantmentCategory MELEE_WEAPON = EnchantmentCategory.create("ANCIENTARCANA_MELEE_WEAPON", item -> item instanceof SwordItem || item instanceof AxeItem);
 
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final Map<Element, RegistryObject<Enchantment>> ELEMENT_POWER = new EnumMap<>(Element.class);
@@ -29,6 +32,8 @@ public final class ModEnchantments {
     public static final RegistryObject<Enchantment> ANCIENT_POWER = ENCHANTMENTS.register("ancient_power",
             () -> new ArcaneEnchantment(Enchantment.Rarity.RARE, SPELL_GLOVE, new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}, 3));
     public static final RegistryObject<Enchantment> COOLDOWN_REDUCTION = armor("cooldown_reduction", 3);
+    public static final RegistryObject<Enchantment> DECAPITATION = ENCHANTMENTS.register("decapitation",
+            () -> new ArcaneEnchantment(Enchantment.Rarity.RARE, MELEE_WEAPON, new EquipmentSlot[]{EquipmentSlot.MAINHAND}, 3));
 
     static {
         ELEMENT_POWER.put(Element.FIRE, power("fire_power", 5));

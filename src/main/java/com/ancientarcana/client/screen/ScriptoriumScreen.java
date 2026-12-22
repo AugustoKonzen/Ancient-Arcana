@@ -77,7 +77,7 @@ public final class ScriptoriumScreen extends Screen {
 
     private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
         int w = MID_W / 3 - 2;
-        for (School s : School.values()) {
+        for (School s : School.TAUGHT) {
             int x = tabX(s), y = top + TOP_Y;
             boolean active = s == school;
             g.fill(x, y, x + w, y + 18, active ? Ui.GOLD : 0xFF5A3F78);
@@ -246,7 +246,7 @@ public final class ScriptoriumScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0 || minecraft == null || minecraft.player == null) return super.mouseClicked(mx, my, button);
-        for (School s : School.values()) {
+        for (School s : School.TAUGHT) {
             if (over(mx, my, tabX(s), top + TOP_Y, MID_W / 3 - 2, 18)) {
                 school = s;
                 if (selected.school() != s) selected = Spells.ofSchool(s).get(0);

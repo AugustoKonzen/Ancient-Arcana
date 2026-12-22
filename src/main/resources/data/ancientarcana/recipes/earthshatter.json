@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["EFE", "DCD", "VSV"],
+  "key": {
+    "E": { "item": "ancientarcana:earthen_essence" },
+    "F": { "item": "ancientarcana:ancient_elemental_fragment" },
+    "D": { "item": "minecraft:diamond" },
+    "C": { "item": "ancientarcana:elemental_crystal" },
+    "V": { "item": "minecraft:obsidian" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "item": "ancientarcana:earthshatter" }
+}

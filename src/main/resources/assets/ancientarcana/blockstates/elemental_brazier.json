@@ -1,0 +1,7 @@
+{ "variants": {
+  "affinity=fire": { "model": "ancientarcana:block/fire_brazier" },
+  "affinity=ice": { "model": "ancientarcana:block/ice_brazier" },
+  "affinity=air": { "model": "ancientarcana:block/air_brazier" },
+  "affinity=earth": { "model": "ancientarcana:block/earth_brazier" },
+  "affinity=lightning": { "model": "ancientarcana:block/lightning_brazier" }
+} }

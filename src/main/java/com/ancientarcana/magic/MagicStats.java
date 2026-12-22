@@ -9,11 +9,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraftforge.registries.RegistryObject;
 
+import javax.annotation.Nullable;
+
 /** Derives final player statistics from natural progression and equipment. Works on both sides. */
 public final class MagicStats {
     private MagicStats() {}
 
-    private static double armorBonus(Player player, RegistryObject<? extends Enchantment> enchantment) {
+    private static double armorBonus(Player player, @Nullable RegistryObject<? extends Enchantment> enchantment) {
+        if (enchantment == null) return 0;
         int levels = 0;
         for (ItemStack stack : player.getArmorSlots()) levels += stack.getEnchantmentLevel(enchantment.get());
         return levels == 0 ? 0 : levels * AAConfig.enchantPerLevel(enchantment.getId().getPath());

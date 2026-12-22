@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/glowing_stone", "textures": { "base": "ancientarcana:block/seal_frame", "glow": "ancientarcana:block/lightning_seal_active" } }

@@ -62,6 +62,11 @@ public final class PlayerMagic {
     /** Remaining ticks of Wind Leap fall protection. */
     public int fallGuard;
     public int fallGuardAge;
+    /** Remaining ticks in which a player thrown by a spell is not suspected of flying. */
+    public int flightGrace;
+    /** Speed the thrown player is supposed to have, and where they were a tick ago; see Displacement. */
+    @Nullable Vec3 flightSpeed;
+    @Nullable Vec3 flightFrom;
     double lastSyncedMana = Double.NaN;
 
     // ------------------------------------------------------------------ mana

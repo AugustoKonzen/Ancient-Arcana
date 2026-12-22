@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/ice_seal" },
+  "lit=true": { "model": "ancientarcana:block/ice_seal_active" }
+} }

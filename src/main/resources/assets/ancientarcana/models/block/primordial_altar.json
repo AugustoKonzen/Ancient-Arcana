@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "base": "ancientarcana:block/primordial_stone", "side": "ancientarcana:block/primordial_altar_side", "top": "ancientarcana:block/seal_frame", "glow_side": "ancientarcana:block/primordial_altar_runes", "glow_top": "ancientarcana:block/primordial_altar_star", "particle": "#base" },
+  "elements": [
+    { "from": [0, 0, 0], "to": [16, 3, 16], "faces": { "north": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "east": { "texture": "#side" }, "up": { "texture": "#base" }, "down": { "texture": "#base" } } },
+    { "from": [3, 3, 3], "to": [13, 10, 13], "faces": { "north": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "east": { "texture": "#side" }, "up": { "texture": "#base" }, "down": { "texture": "#base" } } },
+    { "from": [1, 10, 1], "to": [15, 14, 15], "faces": { "north": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "east": { "texture": "#side" }, "up": { "texture": "#top" }, "down": { "texture": "#base" } } },
+    { "from": [2.95, 3, 2.95], "to": [13.05, 10, 13.05], "shade": false, "faces": { "north": { "texture": "#glow_side", "forge_data": { "block_light": 15, "sky_light": 15 } }, "south": { "texture": "#glow_side", "forge_data": { "block_light": 15, "sky_light": 15 } }, "west": { "texture": "#glow_side", "forge_data": { "block_light": 15, "sky_light": 15 } }, "east": { "texture": "#glow_side", "forge_data": { "block_light": 15, "sky_light": 15 } } } },
+    { "from": [1, 14.02, 1], "to": [15, 14.02, 15], "shade": false, "faces": { "up": { "texture": "#glow_top", "forge_data": { "block_light": 15, "sky_light": 15 } } } }
+  ]
+}

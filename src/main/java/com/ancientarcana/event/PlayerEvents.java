@@ -79,12 +79,17 @@ public final class PlayerEvents {
     }
 
     private static void sync(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) SpellEngine.sync(serverPlayer);
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        SpellEngine.sync(serverPlayer);
+        DisguiseEvents.sync(serverPlayer);
     }
 
     @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+        if (event.phase != TickEvent.Phase.END) {
+            if (event.player instanceof ServerPlayer player) Displacement.beforeFlightTick(player);
+            return;
+        }
         if (event.player instanceof ServerPlayer player) SpellEngine.tick(player);
         else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
     }

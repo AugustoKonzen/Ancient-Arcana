@@ -17,5 +17,7 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> DIVINE_SHIELD = EFFECTS.register("divine_shield", () -> new SpellEffect(MobEffectCategory.BENEFICIAL, 0xFFE27A));
     public static final RegistryObject<MobEffect> GUARDIAN_ANGEL = EFFECTS.register("guardian_angel", () -> new SpellEffect(MobEffectCategory.BENEFICIAL, 0xFFF7D0));
 
+    public static final RegistryObject<MobEffect> CHICKEN = EFFECTS.register("chicken", () -> new SpellEffect(MobEffectCategory.NEUTRAL, 0xF4F0E6));
+
     private ModEffects() {}
 }

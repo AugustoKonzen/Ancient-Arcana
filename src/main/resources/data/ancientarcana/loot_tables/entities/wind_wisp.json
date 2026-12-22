@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [
+        { "type": "minecraft:item", "name": "ancientarcana:elemental_essence" }
+      ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.4 } ] },
+    { "rolls": 1, "entries": [
+        { "type": "minecraft:item", "name": "ancientarcana:wind_essence" }
+      ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.15 } ] }
+  ]
+}

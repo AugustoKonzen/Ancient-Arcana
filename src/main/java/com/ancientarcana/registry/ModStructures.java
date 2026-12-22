@@ -3,6 +3,8 @@ package com.ancientarcana.registry;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.worldgen.AncientMageTowerPiece;
 import com.ancientarcana.worldgen.AncientMageTowerStructure;
+import com.ancientarcana.worldgen.ElementalTemplePiece;
+import com.ancientarcana.worldgen.ElementalTempleStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -17,6 +19,11 @@ public final class ModStructures {
             TYPES.register("ancient_mage_tower", () -> () -> AncientMageTowerStructure.CODEC);
     public static final RegistryObject<StructurePieceType> TOWER_PIECE =
             PIECES.register("ancient_mage_tower", () -> (StructurePieceType.ContextlessType) AncientMageTowerPiece::new);
+
+    public static final RegistryObject<StructureType<ElementalTempleStructure>> ELEMENTAL_TEMPLE =
+            TYPES.register("elemental_temple", () -> () -> ElementalTempleStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> TEMPLE_PIECE =
+            PIECES.register("elemental_temple", () -> (StructurePieceType.ContextlessType) ElementalTemplePiece::new);
 
     private ModStructures() {}
 }

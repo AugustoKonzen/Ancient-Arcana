@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ancientarcana:item/ancient_unorthodox_thome",
+    "layer1": "ancientarcana:item/ancient_unorthodox_thome_seal"
+  }
+}

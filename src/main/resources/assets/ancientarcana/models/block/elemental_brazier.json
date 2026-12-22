@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "bowl": "ancientarcana:block/brazier", "coal": "ancientarcana:block/brazier_top", "flame": "ancientarcana:block/fire_flame", "particle": "#bowl" },
+  "elements": [
+    { "from": [5, 0, 5], "to": [11, 2, 11], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" }, "up": { "texture": "#bowl" }, "down": { "texture": "#bowl", "cullface": "down" } } },
+    { "from": [6.5, 2, 6.5], "to": [9.5, 7, 9.5], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" } } },
+    { "from": [2, 7, 2], "to": [14, 12, 14], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" }, "up": { "texture": "#coal" }, "down": { "texture": "#bowl" } } },
+    { "from": [2, 11, 8], "to": [14, 23, 8], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45 }, "shade": false, "faces": { "north": { "uv": [0, 0, 16, 16], "texture": "#flame", "forge_data": { "block_light": 15, "sky_light": 15 } }, "south": { "uv": [0, 0, 16, 16], "texture": "#flame", "forge_data": { "block_light": 15, "sky_light": 15 } } } },
+    { "from": [8, 11, 2], "to": [8, 23, 14], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45 }, "shade": false, "faces": { "west": { "uv": [0, 0, 16, 16], "texture": "#flame", "forge_data": { "block_light": 15, "sky_light": 15 } }, "east": { "uv": [0, 0, 16, 16], "texture": "#flame", "forge_data": { "block_light": 15, "sky_light": 15 } } } }
+  ]
+}

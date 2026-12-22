@@ -1,18 +1,25 @@
 package com.ancientarcana.client;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.client.model.ConstructModel;
+import com.ancientarcana.client.model.WispModel;
 import com.ancientarcana.client.particle.ArcaneParticle;
 import com.ancientarcana.client.render.*;
 import com.ancientarcana.registry.ModBlocks;
+import com.ancientarcana.item.AncientThomeItem;
 import com.ancientarcana.registry.ModEntities;
+import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.registry.ModParticles;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -40,6 +47,12 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magic", new MagicHud());
+        event.registerAboveAll("flash", ClientSenses::renderFlash);
+    }
+
+    @SubscribeEvent
+    public static void itemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(AncientThomeItem::color, ModItems.ANCIENT_UNORTHODOX_THOME.get());
     }
 
     @SubscribeEvent
@@ -55,7 +68,22 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SPELL_VISUAL.get(), SpellVisualRenderer::new);
         event.registerEntityRenderer(ModEntities.RAISED_SKELETON.get(), SkeletonRenderer::new);
         event.registerEntityRenderer(ModEntities.RAISED_ZOMBIE.get(), ZombieRenderer::new);
+        event.registerEntityRenderer(ModEntities.FISH.get(), c -> new ThrownItemRenderer<>(c, 1.6f, false));
+        event.registerEntityRenderer(ModEntities.PANIC_CREEPER.get(), CreeperRenderer::new);
+        ModEntities.WISPS.values().forEach(type -> event.registerEntityRenderer(type.get(), WispRenderer::new));
+        event.registerEntityRenderer(ModEntities.ELEMENTAL_BOLT.get(), ElementalBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.GUARDIAN.get(), c -> new ConstructRenderer<>(c, ConstructModel.GUARDIAN, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.GOLEM.get(), c -> new ConstructRenderer<>(c, ConstructModel.GOLEM, 1.1f, 0.9f));
+        event.registerEntityRenderer(ModEntities.PRIMORDIAL.get(), c -> new ConstructRenderer<>(c, ConstructModel.PRIMORDIAL, 1.6f, 1.4f));
         event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(WispModel.LAYER, WispModel::create);
+        event.registerLayerDefinition(ConstructModel.GUARDIAN, ConstructModel::guardian);
+        event.registerLayerDefinition(ConstructModel.GOLEM, ConstructModel::golem);
+        event.registerLayerDefinition(ConstructModel.PRIMORDIAL, ConstructModel::primordial);
     }
 
     @SubscribeEvent

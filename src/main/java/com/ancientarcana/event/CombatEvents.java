@@ -2,6 +2,7 @@ package com.ancientarcana.event;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.effect.CurseEffect;
+import com.ancientarcana.enchantment.Decapitation;
 import com.ancientarcana.entity.RaisedMinion;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.ModEffects;
@@ -16,6 +17,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.*;
@@ -79,6 +83,14 @@ public final class CombatEvents {
             MagicCapability.get(player).dash = null;
             SpellEngine.endChannel(player);
         }
+    }
+
+    @SubscribeEvent
+    public static void dropHead(LivingDropsEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!victim.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
+        ItemStack head = Decapitation.roll(victim, event.getSource(), victim.getRandom());
+        if (!head.isEmpty()) event.getDrops().add(new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(), head));
     }
 
     @SubscribeEvent

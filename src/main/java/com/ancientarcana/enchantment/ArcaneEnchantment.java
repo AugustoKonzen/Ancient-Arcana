@@ -4,7 +4,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
-/** Enchantment without direct behaviour; its bonus is read by MagicStats. */
+/** Enchantment without direct behaviour; its bonus is read by MagicStats or Decapitation. */
 public class ArcaneEnchantment extends Enchantment {
     private final int maxLevel;
 

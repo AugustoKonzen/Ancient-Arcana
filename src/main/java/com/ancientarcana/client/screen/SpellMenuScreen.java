@@ -21,7 +21,9 @@ public final class SpellMenuScreen extends Screen {
     private static final int CELL = 26, COLUMNS = 5, COLUMN_WIDTH = COLUMNS * CELL + 4, ROWS = 2;
     private record Slot(Spell spell, int x, int y) {}
     private final List<Slot> slots = new ArrayList<>();
-    private int columnWidth, startX, startY, panelWidth, panelHeight;
+    private static final int SECTION_HEIGHT = 16 + ROWS * CELL;
+    private final List<School> schools = new ArrayList<>();
+    private int startX, startY, columns, panelWidth, panelHeight;
 
     public SpellMenuScreen() {
         super(Component.translatable("screen.ancientarcana.spell_menu"));
@@ -30,18 +32,20 @@ public final class SpellMenuScreen extends Screen {
     @Override
     protected void init() {
         slots.clear();
-        // Three columns side by side when there is room, otherwise stacked rows of schools.
-        boolean wide = width >= COLUMN_WIDTH * 3 + 20;
-        columnWidth = COLUMN_WIDTH;
-        int sectionHeight = 16 + ROWS * CELL;
-        panelWidth = wide ? COLUMN_WIDTH * 3 : COLUMN_WIDTH;
-        panelHeight = wide ? sectionHeight : sectionHeight * 3;
+        List<Spell> available = minecraft == null || minecraft.player == null ? List.of() : SpellEngine.available(minecraft.player);
+        schools.clear();
+        schools.addAll(School.TAUGHT);
+        // The secret school only takes a place once the player has something in it.
+        if (available.stream().anyMatch(s -> s.school() == School.UNORTHODOX)) schools.add(School.UNORTHODOX);
+        // Three columns side by side when there is room; otherwise the schools are stacked, or paired if there are four.
+        columns = width >= COLUMN_WIDTH * 3 + 20 ? 3 : schools.size() > 3 && width >= COLUMN_WIDTH * 2 + 20 ? 2 : 1;
+        panelWidth = COLUMN_WIDTH * columns;
+        panelHeight = SECTION_HEIGHT * ((schools.size() + columns - 1) / columns);
         startX = (width - panelWidth) / 2;
         startY = (height - panelHeight) / 2 + 6;
-        List<Spell> available = minecraft == null || minecraft.player == null ? List.of() : SpellEngine.available(minecraft.player);
-        for (School school : School.values()) {
-            int sx = startX + (wide ? school.ordinal() * COLUMN_WIDTH : 0);
-            int sy = startY + 16 + (wide ? 0 : school.ordinal() * sectionHeight);
+        for (int section = 0; section < schools.size(); section++) {
+            School school = schools.get(section);
+            int sx = sectionX(section), sy = sectionY(section) + 16;
             int i = 0;
             for (Spell spell : available) {
                 if (spell.school() != school) continue;
@@ -51,6 +55,14 @@ public final class SpellMenuScreen extends Screen {
         }
     }
 
+    /** Sections fill rows of columns; an incomplete last row is centred. */
+    private int sectionX(int section) {
+        int inRow = Math.min(columns, schools.size() - section / columns * columns);
+        return startX + (columns - inRow) * COLUMN_WIDTH / 2 + section % columns * COLUMN_WIDTH;
+    }
+
+    private int sectionY(int section) { return startY + section / columns * SECTION_HEIGHT; }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
@@ -58,11 +70,9 @@ public final class SpellMenuScreen extends Screen {
         PlayerMagic magic = MagicCapability.get(minecraft.player);
         Ui.panel(g, startX - 8, startY - 22, panelWidth + 16, panelHeight + 30);
         g.drawCenteredString(font, title, width / 2, startY - 15, 0xE7C7FF);
-        boolean wide = panelWidth > columnWidth;
-        for (School school : School.values()) {
-            int cx = startX + columnWidth / 2 + (wide ? school.ordinal() * columnWidth : 0);
-            int cy = startY + 3 + (wide ? 0 : school.ordinal() * (16 + ROWS * CELL));
-            g.drawCenteredString(font, school.displayName(), cx, cy, school.color);
+        for (int section = 0; section < schools.size(); section++) {
+            School school = schools.get(section);
+            g.drawCenteredString(font, school.displayName(), sectionX(section) + COLUMN_WIDTH / 2, sectionY(section) + 3, school.color);
         }
         Slot hovered = null;
         for (Slot slot : slots) {

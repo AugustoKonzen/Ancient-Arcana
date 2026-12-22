@@ -19,7 +19,7 @@ public final class Network {
         void handle(NetworkEvent.Context context);
     }
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AncientArcana.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -34,6 +34,9 @@ public final class Network {
         add(ManaPacket.class, ManaPacket::new, NetworkDirection.PLAY_TO_CLIENT);
         add(OpenScriptoriumPacket.class, OpenScriptoriumPacket::new, NetworkDirection.PLAY_TO_CLIENT);
         add(ShadowPacket.class, ShadowPacket::new, NetworkDirection.PLAY_TO_CLIENT);
+        add(LaunchPacket.class, LaunchPacket::new, NetworkDirection.PLAY_TO_CLIENT);
+        add(DisguisePacket.class, DisguisePacket::new, NetworkDirection.PLAY_TO_CLIENT);
+        add(SensesPacket.class, SensesPacket::new, NetworkDirection.PLAY_TO_CLIENT);
     }
 
     private static <T extends Packet> void add(Class<T> type, Function<FriendlyByteBuf, T> decoder, NetworkDirection direction) {

@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/air_seal" },
+  "lit=true": { "model": "ancientarcana:block/air_seal_active" }
+} }

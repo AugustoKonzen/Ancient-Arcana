@@ -1,5 +1,6 @@
 package com.ancientarcana.config;
 
+import com.ancientarcana.spell.School;
 import com.ancientarcana.spell.Spell;
 import com.ancientarcana.spell.Spells;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -20,6 +21,7 @@ public final class AAConfig {
 
     private static final Map<Spell, SpellValues> SPELLS = new HashMap<>();
     private static final Map<String, ForgeConfigSpec.DoubleValue> ENCHANTS = new LinkedHashMap<>();
+    private static final Map<String, ForgeConfigSpec.DoubleValue> WEAPONS = new LinkedHashMap<>();
 
     public static ForgeConfigSpec.IntValue BASE_MANA;
     public static ForgeConfigSpec.IntValue NATURAL_MANA_CAP;
@@ -30,6 +32,10 @@ public final class AAConfig {
     public static ForgeConfigSpec.DoubleValue GLOVE_POWER;
     public static ForgeConfigSpec.DoubleValue GLOVE_RANGE;
     public static ForgeConfigSpec.BooleanValue CATALYST_EACH_CAST;
+    public static ForgeConfigSpec.DoubleValue CREATURE_POWER;
+    public static ForgeConfigSpec.IntValue BOSS_AFFINITY_SECONDS;
+
+    private static ForgeConfigSpec SPEC;
 
     private AAConfig() {}
 
@@ -65,12 +71,35 @@ public final class AAConfig {
         enchant(b, "darkness_power", 0.35);
         enchant(b, "ancient_power", 0.05);
         enchant(b, "cooldown_reduction", 0.05);
+        enchant(b, "decapitation", 0.05);
+        b.pop();
+
+        b.comment("Elemental weapons. Base damage and attack speed are fixed attributes of the items.").push("weapons");
+        weapon(b, "flamebrand_damage_per_heat", 1);
+        weapon(b, "flamebrand_max_heat", 5);
+        weapon(b, "flamebrand_burst_damage", 8);
+        weapon(b, "frostfang_freeze_seconds", 1.5);
+        weapon(b, "gale_edge_dash_speed", 1.3);
+        weapon(b, "gale_edge_cooldown_seconds", 3);
+        weapon(b, "earthshatter_slam_damage", 10);
+        weapon(b, "earthshatter_slam_radius", 4.5);
+        weapon(b, "earthshatter_cooldown_seconds", 8);
+        weapon(b, "stormcaller_arc_targets", 2);
+        weapon(b, "stormcaller_arc_damage", 4);
+        weapon(b, "stormcaller_thrust_damage", 9);
+        weapon(b, "stormcaller_thrust_range", 9);
+        weapon(b, "stormcaller_cooldown_seconds", 5);
+        b.pop();
+
+        b.comment("Creatures of the Elemental Temple.").push("elemental_creatures");
+        CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
+        BOSS_AFFINITY_SECONDS = b.comment("Seconds between changes of affinity of The Primordial.").defineInRange("primordial_affinity_seconds", 14, 1, 3600);
         b.pop();
 
         b.push("spells");
         for (Spell spell : Spells.all()) {
             b.push(spell.id().getPath());
-            var required = b.defineInRange("required_max_mana", spell.defaultRequiredMana(), 0, 100000);
+            var required = spell.school() == School.UNORTHODOX ? null : b.defineInRange("required_max_mana", spell.defaultRequiredMana(), 0, 100000);
             var cost = b.defineInRange("mana_cost", spell.defaultManaCost(), 0, 100000);
             var cooldown = b.defineInRange("cooldown_seconds", spell.defaultCooldown(), 0, 100000);
             Map<String, ForgeConfigSpec.DoubleValue> params = new HashMap<>();
@@ -79,11 +108,25 @@ public final class AAConfig {
             b.pop();
         }
         b.pop();
-        return b.build();
+        SPEC = b.build();
+        return SPEC;
     }
 
     private static void enchant(ForgeConfigSpec.Builder b, String name, double value) {
         ENCHANTS.put(name, b.defineInRange(name, value, 0, 100000));
+    }
+
+    private static void weapon(ForgeConfigSpec.Builder b, String name, double value) {
+        WEAPONS.put(name, b.defineInRange(name, value, 0, 100000));
+    }
+
+    public static double weaponValue(String name) { return WEAPONS.get(name).get(); }
+
+    /** The same number as text. Item tooltips may be asked for before any world, and so any config, is loaded. */
+    public static String weapon(String name) {
+        ForgeConfigSpec.DoubleValue value = WEAPONS.get(name);
+        double number = SPEC.isLoaded() ? value.get() : value.getDefault();
+        return number == Math.rint(number) ? Long.toString((long) number) : Double.toString(number);
     }
 
     public static SpellValues spell(Spell spell) {

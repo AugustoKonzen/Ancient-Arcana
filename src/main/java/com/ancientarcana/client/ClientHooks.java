@@ -7,6 +7,7 @@ import com.ancientarcana.magic.PlayerMagic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +38,14 @@ public final class ClientHooks {
         PlayerMagic magic = MagicCapability.get(player);
         magic.setMana(mana);
         magic.setProgression(progression);
+    }
+
+    public static void receiveLaunch(Vec3 velocity, boolean verticalOnly) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        Vec3 now = player.getDeltaMovement();
+        player.setOnGround(false);
+        player.setDeltaMovement(verticalOnly ? new Vec3(now.x, velocity.y, now.z) : velocity);
     }
 
     public static void receiveShadow(int entityId, int ticks) {

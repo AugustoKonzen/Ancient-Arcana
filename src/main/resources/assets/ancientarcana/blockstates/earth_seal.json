@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/earth_seal" },
+  "lit=true": { "model": "ancientarcana:block/earth_seal_active" }
+} }

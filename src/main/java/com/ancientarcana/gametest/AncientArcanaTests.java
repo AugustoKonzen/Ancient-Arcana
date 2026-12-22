@@ -5,6 +5,7 @@ import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.block.ScriptoriumBlockEntity;
 import com.ancientarcana.block.ScriptoriumPart;
 import com.ancientarcana.config.AAConfig;
+import com.ancientarcana.enchantment.Decapitation;
 import com.ancientarcana.entity.RaisedMinion;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.*;
@@ -57,30 +58,34 @@ import java.util.UUID;
 @GameTestHolder(AncientArcana.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class AncientArcanaTests {
-    private static final String ARENA = "gametest/arena";
+    static final String ARENA = "gametest/arena";
     /** New players cannot be hurt during their first 60 ticks. */
     private static final int SPAWN_PROTECTION = 65;
 
     // ------------------------------------------------------------------ helpers
 
-    private static Spell spell(String name) {
+    static Spell spell(String name) {
         Spell spell = Spells.get(AncientArcana.id(name));
         if (spell == null) throw new IllegalStateException("Missing spell " + name);
         return spell;
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
     }
 
-    private static void near(double actual, double expected, String what) {
+    static void near(double actual, double expected, String what) {
         check(Math.abs(actual - expected) < 0.05, what + ": expected " + expected + " but was " + actual);
     }
 
     /** Survival player on a stone floor looking towards +X. */
-    private static ServerPlayer player(GameTestHelper helper) {
+    static ServerPlayer player(GameTestHelper helper) {
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) helper.setBlock(x, 1, z, Blocks.STONE);
         ServerLevel level = helper.getLevel();
+        // Creatures of the test world itself would wander into the line of fire.
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+        AABB arena = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(24, 12, 24)));
+        level.getEntitiesOfClass(Mob.class, arena).forEach(Mob::discard);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-mage"));
         player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player);
         player.setGameMode(GameType.SURVIVAL);
@@ -100,7 +105,7 @@ public final class AncientArcanaTests {
         player.invulnerableTime = 0;
     }
 
-    private static PlayerMagic master(ServerPlayer player) {
+    static PlayerMagic master(ServerPlayer player) {
         PlayerMagic magic = MagicCapability.get(player);
         magic.setProgression(900);
         magic.setMana(1000);
@@ -115,12 +120,12 @@ public final class AncientArcanaTests {
         return mob;
     }
 
-    private static boolean cast(ServerPlayer player, String name) {
+    static boolean cast(ServerPlayer player, String name) {
         MagicCapability.get(player).select(spell(name));
         return SpellEngine.beginCast(player);
     }
 
-    private static void finish(GameTestHelper helper, ServerPlayer player) {
+    static void finish(GameTestHelper helper, ServerPlayer player) {
         player.discard();
         helper.succeed();
     }
@@ -132,7 +137,7 @@ public final class AncientArcanaTests {
         ServerPlayer player = player(helper);
         PlayerMagic magic = master(player);
         Vec3 start = player.position();
-        for (Spell spell : Spells.all()) {
+        for (Spell spell : Spells.taught()) {
             // Fixed target so that every targeted spell has something to hit.
             Mob target = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(8, 2, 12));
             magic.setMana(1000);
@@ -205,7 +210,7 @@ public final class AncientArcanaTests {
         spell("flame_wave").ingredients().forEach(i -> player.getInventory().add(i.copy()));
         check(!SpellEngine.learn(player, spell("flame_wave")), "Prerequisite was ignored");
         int[] required = {100, 299, 300, 500, 700, 900}, bonus = {5, 5, 10, 15, 20, 25};
-        for (Spell s : Spells.all()) {
+        for (Spell s : Spells.taught()) {
             for (int i = 0; i < required.length; i++) if (s.requiredMana() == required[i]) check(s.studyBonus() == bonus[i], "Bonus of " + s.id());
         }
         finish(helper, player);
@@ -252,7 +257,7 @@ public final class AncientArcanaTests {
         PlayerMagic copy = new PlayerMagic();
         copy.load(magic.save());
         check(copy.save().equals(magic.save()), "Saved state differs");
-        check(copy.cooldown(spell("curse")) == 77 && copy.learned().size() == 20, "State was lost");
+        check(copy.cooldown(spell("curse")) == 77 && copy.learned().size() == Spells.all().size(), "State was lost");
         finish(helper, player);
     }
 
@@ -286,6 +291,42 @@ public final class AncientArcanaTests {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         check(!cast(player, "frostbolt"), "Cast while holding another item");
+        finish(helper, player);
+    }
+
+    @GameTest(template = ARENA)
+    public static void decapitation(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        var enchantment = ModEnchantments.DECAPITATION.get();
+        check(enchantment.getMaxLevel() == 3, "Maximum level");
+        for (var item : List.of(Items.IRON_SWORD, Items.IRON_AXE)) check(new ItemStack(item).canApplyAtEnchantingTable(enchantment), "Must fit " + item);
+        for (var item : List.of(Items.IRON_PICKAXE, Items.IRON_HELMET, Items.BOW)) check(!enchantment.canEnchant(new ItemStack(item)), "Must not fit " + item);
+
+        Mob skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(8, 2, 12));
+        Mob cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(8, 2, 14));
+        var blow = player.damageSources().playerAttack(player);
+        RandomSource random = RandomSource.create(42);
+        for (int level = 0; level <= 3; level++) {
+            ItemStack sword = new ItemStack(Items.IRON_SWORD);
+            if (level > 0) sword.enchant(enchantment, level);
+            player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+            int heads = 0, rolls = 10000;
+            for (int i = 0; i < rolls; i++) if (Decapitation.roll(skeleton, blow, random).is(Items.SKELETON_SKULL)) heads++;
+            check(Math.abs(heads / (double) rolls - level * 0.05) < 0.015, "Level " + level + " dropped " + heads + " of " + rolls);
+        }
+        for (int i = 0; i < 1000; i++) {
+            check(Decapitation.roll(skeleton, player.damageSources().indirectMagic(player, player), random).isEmpty(), "A spell took a head");
+            check(Decapitation.roll(cow, blow, random).isEmpty(), "Cows have no head item");
+        }
+        skeleton.discard();
+        cow.discard();
+
+        // Real kills: the odds of no head in 150 kills at 15% are one in tens of billions.
+        BlockPos pos = helper.absolutePos(new BlockPos(8, 2, 12));
+        for (int i = 0; i < 150; i++) helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(8, 2, 12)).hurt(blow, 1000);
+        int heads = dropped(helper, pos, Items.CREEPER_HEAD);
+        check(heads > 0 && heads < 60, "Heads from 150 kills: " + heads);
+        helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3)).forEach(ItemEntity::discard);
         finish(helper, player);
     }
 
@@ -367,8 +408,43 @@ public final class AncientArcanaTests {
         });
     }
 
-    @GameTest(template = ARENA)
-    public static void lightningSpells(GameTestHelper helper) {
+@GameTest(template = ARENA)
+public static void lightningStrikeTransforms(GameTestHelper helper) {
+    ServerPlayer player = player(helper);
+    master(player);
+    ServerLevel level = helper.getLevel();
+    var before = new java.util.LinkedHashMap<EntityType<? extends Mob>, EntityType<? extends Mob>>();
+    before.put(EntityType.PIG, EntityType.ZOMBIFIED_PIGLIN);
+    before.put(EntityType.VILLAGER, EntityType.WITCH);
+    before.put(EntityType.CREEPER, EntityType.CREEPER);
+    before.put(EntityType.MOOSHROOM, EntityType.MOOSHROOM);
+    before.forEach((from, to) -> {
+        Mob mob = helper.spawnWithNoFreeWill(from, 7.5f, 2, 12.5f);
+        mob.setOnGround(true);
+        strike(player, mob);
+        List<Mob> found = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(1));
+        check(found.size() == 1 && found.get(0).getType() == to && found.get(0).isAlive() && !found.get(0).isOnFire(), from + " became " + found);
+        if (mob instanceof net.minecraft.world.entity.monster.Creeper creeper) {
+            check(creeper.isPowered() && creeper.getHealth() == 15, "Creeper: charged " + creeper.isPowered() + ", health " + creeper.getHealth());
+            creeper.invulnerableTime = 0;
+            strike(player, mob);
+            check(creeper.getHealth() <= 0, "A charged creeper is spared the damage");
+        }
+        if (mob instanceof net.minecraft.world.entity.animal.MushroomCow cow) check(cow.getVariant() == net.minecraft.world.entity.animal.MushroomCow.MushroomType.BROWN, "The mooshroom did not change");
+        found.forEach(Mob::discard);
+    });
+    finish(helper, player);
+}
+
+private static void strike(ServerPlayer player, Mob target) {
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+    MagicCapability.get(player).setMana(1000);
+    MagicCapability.get(player).setCooldown(spell("lightning_strike"), 0);
+    check(cast(player, "lightning_strike"), "strike not cast");
+}
+
+@GameTest(template = ARENA)
+public static void lightningSpells(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         master(player);
         Mob first = husk(helper, 8), second = husk(helper, 12), third = husk(helper, 16);

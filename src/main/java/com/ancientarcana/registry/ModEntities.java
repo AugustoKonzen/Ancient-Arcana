@@ -1,11 +1,13 @@
 package com.ancientarcana.registry;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.elemental.Affinity;
 import com.ancientarcana.entity.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -13,6 +15,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ModEntities {
@@ -28,7 +33,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<RaisedZombie>> RAISED_ZOMBIE = ENTITIES.register("raised_zombie",
             () -> EntityType.Builder.<RaisedZombie>of(RaisedZombie::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(8).build("raised_zombie"));
 
+    public static final RegistryObject<EntityType<FishProjectile>> FISH = projectile("fish", FishProjectile::new);
+    public static final RegistryObject<EntityType<PanicCreeper>> PANIC_CREEPER = ENTITIES.register("panic_creeper",
+            () -> EntityType.Builder.<PanicCreeper>of(PanicCreeper::new, MobCategory.MISC).sized(0.6f, 1.7f).noSave().noSummon().clientTrackingRange(8).build("panic_creeper"));
+
+    // --- Elemental Temple
+
+    public static final RegistryObject<EntityType<ElementalBolt>> ELEMENTAL_BOLT = projectile("elemental_bolt", ElementalBolt::new);
+    public static final Map<Affinity, RegistryObject<EntityType<ElementalWisp>>> WISPS = new EnumMap<>(Affinity.class);
+    public static final RegistryObject<EntityType<AncientElementalGuardian>> GUARDIAN = construct("ancient_elemental_guardian", AncientElementalGuardian::new, 0.8f, 2.15f);
+    public static final RegistryObject<EntityType<ElementalGolem>> GOLEM = construct("elemental_golem", ElementalGolem::new, 1.5f, 2.7f);
+    public static final RegistryObject<EntityType<ThePrimordial>> PRIMORDIAL = construct("the_primordial", ThePrimordial::new, 2.3f, 4.2f);
+
+    static {
+        for (Affinity a : Affinity.values()) {
+            WISPS.put(a, ENTITIES.register(a.wisp + "_wisp", () -> {
+                var builder = EntityType.Builder.<ElementalWisp>of((type, level) -> new ElementalWisp(type, level, a), MobCategory.MONSTER).sized(0.6f, 0.7f).clientTrackingRange(8);
+                return (a == Affinity.FIRE ? builder.fireImmune() : builder).build(a.wisp + "_wisp");
+            }));
+        }
+    }
+
     private ModEntities() {}
+
+    private static <T extends ElementalConstruct> RegistryObject<EntityType<T>> construct(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(10).build(name));
+    }
 
     private static <T extends Entity> RegistryObject<EntityType<T>> projectile(String name, EntityType.EntityFactory<T> factory) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC).sized(0.4f, 0.4f).noSave()
@@ -39,5 +69,10 @@ public final class ModEntities {
     public static void createAttributes(EntityAttributeCreationEvent event) {
         event.put(RAISED_SKELETON.get(), AbstractSkeleton.createAttributes().build());
         event.put(RAISED_ZOMBIE.get(), Zombie.createAttributes().build());
+        event.put(PANIC_CREEPER.get(), Creeper.createAttributes().build());
+        WISPS.forEach((affinity, type) -> event.put(type.get(), ElementalWisp.createAttributes(affinity).build()));
+        event.put(GUARDIAN.get(), AncientElementalGuardian.createAttributes().build());
+        event.put(GOLEM.get(), ElementalGolem.createAttributes().build());
+        event.put(PRIMORDIAL.get(), ThePrimordial.createAttributes().build());
     }
 }

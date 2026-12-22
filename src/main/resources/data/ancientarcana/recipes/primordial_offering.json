@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["FIW", "EXE", "SEL"],
+  "key": {
+    "E": { "item": "ancientarcana:elemental_essence" },
+    "X": { "item": "ancientarcana:elemental_crystal" },
+    "F": { "item": "ancientarcana:fire_essence" },
+    "I": { "item": "ancientarcana:frozen_essence" },
+    "W": { "item": "ancientarcana:wind_essence" },
+    "L": { "item": "ancientarcana:earthen_essence" },
+    "S": { "item": "ancientarcana:storm_essence" }
+  },
+  "result": { "item": "ancientarcana:primordial_offering" }
+}

@@ -1,16 +1,15 @@
 package com.ancientarcana.client.screen;
 
 import com.ancientarcana.AncientArcana;
-import com.ancientarcana.client.ClientSetup;
-import com.ancientarcana.config.AAConfig;
+import com.ancientarcana.client.screen.GrimoireBook.Category;
+import com.ancientarcana.client.screen.GrimoireBook.Entry;
+import com.ancientarcana.client.screen.GrimoireBook.Icon;
 import com.ancientarcana.magic.MagicCapability;
-import com.ancientarcana.registry.ModEnchantments;
-import com.ancientarcana.registry.ModItems;
-import com.ancientarcana.spell.School;
+import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.spell.Spell;
-import com.ancientarcana.spell.Spells;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -18,37 +17,39 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 /**
- * The grimoire as a two-page guide. Numbers, spells, requirements and enchantments are read from the live
- * definitions and the synchronised config, so the text can never disagree with the rules.
+ * The grimoire as an open book: a cover with one icon per category, the entries of each category, the entries
+ * themselves and a searchable index. The contents come from {@link GrimoireBook}; this class lays them out in pages.
  */
 public final class GrimoireScreen extends Screen {
-    private static final ResourceLocation BACKGROUND = AncientArcana.id("textures/gui/grimoire.png");
-    private static final int W = 292, H = 196, PAGE_W = 116, PAGE_H = 154, PAGE_Y = 18, LEFT_PAGE = 18, RIGHT_PAGE = 158;
-    private static final int INK = 0x3A2414, HEADING = 0x5B1A8C, FADED = 0x8A7050;
-    private static int lastSpread;
+    private static final ResourceLocation TEXTURE = AncientArcana.id("textures/gui/grimoire.png");
+    private static final int W = 292, H = 196, PAGE_W = 116, PAGE_H = 154, PAGE_Y = 18, LEFT_PAGE = 18, RIGHT_PAGE = 158, RIBBON = 30;
+    private static final int INK = 0xFF3A2414, HEADING = 0xFF5B1A8C, HOVER = 0xFFA050E0, FADED = 0xFF8A7050;
+    private static final String HOME = "home", CATEGORY = "category/", ENTRY = "entry/";
 
-    /** A piece of content with a fixed height. */
-    private interface Block {
-        int height();
-        void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY);
-        /** Page opened when clicked, or -1. */
-        default int link() { return -1; }
-    }
+    /** What is open: the cover, a category (the index is one) or an entry, and which pair of pages of it. */
+    private record View(String target, int spread) {}
 
+    // Kept between openings, like a bookmark.
+    private static View view = new View(HOME, 0);
+    private static final Deque<View> HISTORY = new ArrayDeque<>();
+    private static String query = "";
+
+    private GrimoireBook book;
     private final List<List<Block>> pages = new ArrayList<>();
-    private final List<Component> chapterNames = new ArrayList<>();
-    private final List<Integer> chapterPages = new ArrayList<>();
-    private int used;
-    private int spread;
-    private int left, top;
-    private ItemStack tooltip = ItemStack.EMPTY;
+    private Component ribbonTitle = Component.empty(), ribbonSubtitle = Component.empty();
+    private EditBox search;
+    private int used, left, top;
+    private List<Component> tooltip = List.of();
+    private ItemStack tooltipItem = ItemStack.EMPTY;
 
     public GrimoireScreen() {
         super(Component.translatable("item.ancientarcana.ancient_grimoire"));
@@ -58,85 +59,132 @@ public final class GrimoireScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = Math.max(0, (height - H) / 2);
-        build();
-        spread = Math.min(lastSpread, (pages.size() - 1) / 2);
-    }
-
-    // ------------------------------------------------------------------ content
-
-    private void build() {
-        pages.clear();
-        chapterNames.clear();
-        chapterPages.clear();
-        newPage(); // cover
-        title(title);
-        text("intro");
-        newPage(); // table of contents, filled at the end
-
-        chapter("mana");
-        text("mana", AAConfig.BASE_MANA.get());
-        text("mana.regen", Ui.number(AAConfig.REGEN_FLAT.get()), Ui.number(AAConfig.REGEN_PERCENT.get() * 100));
-        chapter("progress");
-        text("progress.practice", Ui.number(AAConfig.PRACTICE_RATE.get() * 100));
-        text("progress.study");
-        for (int required : new int[]{100, 300, 500, 700, 900}) {
-            Spells.all().stream().filter(s -> s.requiredMana() >= required && s.requiredMana() < required + 200 || required == 900 && s.requiredMana() >= 900)
-                    .findFirst().ifPresent(s -> text("progress.study_line", required, s.studyBonus()));
-        }
-        text("progress.limit", AAConfig.NATURAL_MANA_CAP.get());
-
-        chapter("scriptorium");
-        text("scriptorium.craft");
-        recipe();
-        text("scriptorium.use");
-        text("scriptorium.learn");
-
-        chapter("casting");
-        text("casting.controls", ClientSetup.SPELL_MENU.getTranslatedKeyMessage(), ClientSetup.CAST.getTranslatedKeyMessage());
-        text("casting.interact");
-        text("casting.cooldown");
-        text("casting.channel", Ui.number(AAConfig.CHANNEL_INTERVAL.get() / 20.0));
-
-        chapter("glove");
-        items(List.of(new ItemStack(ModItems.ANCIENT_SPELL_GLOVE.get())));
-        text("glove", percent(AAConfig.GLOVE_POWER.get() - 1), percent(AAConfig.GLOVE_RANGE.get() - 1));
-
-        for (School school : School.values()) {
-            chapterNames.add(Component.translatable("grimoire.ancientarcana.school", school.displayName()));
-            newPage();
-            chapterPages.add(pages.size() - 1);
-            title(chapterNames.get(chapterNames.size() - 1));
-            text("school." + school.key());
-            Spells.ofSchool(school).forEach(this::spell);
-        }
-
-        chapter("raise_dead");
-        items(List.of(new ItemStack(Items.SKELETON_SKULL), new ItemStack(Items.ZOMBIE_HEAD)));
-        text(AAConfig.CATALYST_EACH_CAST.get() ? "raise_dead.each_cast" : "raise_dead.permanent");
-        Spell raise = Spells.get(AncientArcana.id("raise_dead"));
-        if (raise != null) text("raise_dead.cost", Ui.number(raise.manaCost()), Ui.number(raise.param("duration_seconds")));
-
-        chapter("enchantments");
-        text("enchantments");
-        ModEnchantments.ENCHANTMENTS.getEntries().forEach(entry -> {
-            Enchantment e = entry.get();
-            String path = entry.getId().getPath();
-            double per = AAConfig.enchantPerLevel(path);
-            subtitle(Component.translatable("grimoire.ancientarcana.enchantment_line", Component.translatable(e.getDescriptionId()),
-                    Component.translatable("enchantment.level." + e.getMaxLevel())));
-            paragraph(Component.translatable(e.getDescriptionId() + ".desc", path.equals("max_mana") ? Ui.number(per) : percent(per)), INK);
+        boolean present = minecraft != null && minecraft.player != null;
+        book = new GrimoireBook(present ? MagicCapability.get(minecraft.player) : new PlayerMagic(), present && minecraft.player.getAbilities().instabuild);
+        search = new EditBox(font, left + LEFT_PAGE + 4, 0, PAGE_W - 8, 10, Component.translatable("grimoire.ancientarcana.search"));
+        search.setBordered(false);
+        search.setMaxLength(40);
+        search.setTextColor(0xFFF3E6C4);
+        search.setValue(query);
+        search.setResponder(text -> {
+            if (text.equals(query)) return;
+            query = text;
+            show(new View(view.target, 0));
         });
+        addWidget(search);
+        show(view);
+    }
 
-        used = 0;
-        List<Block> contents = pages.get(1);
-        contents.add(new Line(Component.translatable("grimoire.ancientarcana.contents").getVisualOrderText(), HEADING, 14, -1));
-        for (int i = 0; i < chapterNames.size(); i++) {
-            contents.add(new Line(Component.literal("• ").append(chapterNames.get(i)).getVisualOrderText(), INK, 12, chapterPages.get(i)));
+    @Override
+    public void tick() { search.tick(); }
+
+    // ------------------------------------------------------------------ navigation
+
+    private boolean isIndex() { return view.target.equals(CATEGORY + GrimoireBook.INDEX); }
+
+    private void show(View wanted) {
+        view = wanted;
+        layout();
+        int last = (pages.size() - 1) / 2;
+        if (view.spread > last) view = new View(view.target, last);
+        search.setVisible(isIndex() && view.spread == 0);
+        search.setFocused(search.isVisible());
+        setFocused(search.isVisible() ? search : null);
+    }
+
+    private void open(String target) {
+        HISTORY.push(view);
+        show(new View(target, 0));
+        pageSound();
+    }
+
+    private void back() {
+        if (view.target.equals(HOME)) return;
+        show(HISTORY.isEmpty() ? new View(HOME, 0) : HISTORY.pop());
+        pageSound();
+    }
+
+    private boolean canTurn(int by) { return view.spread + by >= 0 && (view.spread + by) * 2 < pages.size(); }
+
+    private void turn(int by) {
+        if (!canTurn(by)) return;
+        show(new View(view.target, view.spread + by));
+        pageSound();
+    }
+
+    private static void pageSound() {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+    }
+
+    // ------------------------------------------------------------------ layout
+
+    private void layout() {
+        pages.clear();
+        newPage();
+        add(new Space(RIBBON)); // every view starts under the ribbon
+        if (view.target.startsWith(ENTRY)) {
+            Entry entry = book.entry(view.target.substring(ENTRY.length()));
+            if (entry != null) {
+                layout(entry);
+                return;
+            }
+        } else if (view.target.startsWith(CATEGORY)) {
+            Category category = book.category(view.target.substring(CATEGORY.length()));
+            if (category != null) {
+                layout(category);
+                return;
+            }
+        }
+        view = new View(HOME, 0);
+        layoutHome();
+    }
+
+    private void layoutHome() {
+        ribbon(title, Component.translatable("grimoire.ancientarcana.subtitle"));
+        paragraph(Component.translatable("grimoire.ancientarcana.intro"));
+        add(new Progress());
+        newPage();
+        pageTitle(Component.translatable("grimoire.ancientarcana.categories"));
+        CategoryGrid grid = new CategoryGrid();
+        add(grid);
+        add(new Rule());
+        add(new Caption(grid));
+    }
+
+    private void layout(Category category) {
+        ribbon(category.title(), title);
+        boolean index = category.id().equals(GrimoireBook.INDEX);
+        if (!index) add(new BigIcon(category.icon()));
+        paragraph(category.description());
+        if (index) add(new SearchBox());
+        newPage();
+        pageTitle(Component.translatable("grimoire.ancientarcana." + (index ? "results" : "entries")));
+        List<Entry> entries = index ? book.search(query) : category.entries();
+        if (entries.isEmpty()) paragraph(Component.translatable("grimoire.ancientarcana.no_results"));
+        entries.forEach(entry -> add(new EntryRow(entry)));
+        for (int i = 0; i < category.unknown(); i++) add(new UnknownRow());
+    }
+
+    private void layout(Entry entry) {
+        ribbon(entry.title(), entry.category().title());
+        GrimoireBook.Part previous = null;
+        for (GrimoireBook.Part part : entry.parts()) {
+            if (part instanceof GrimoireBook.Text && (previous instanceof GrimoireBook.Link || previous instanceof GrimoireBook.Stat)) add(new Space(4));
+            previous = part;
+            if (part instanceof GrimoireBook.Text text) paragraph(text.text());
+            else if (part instanceof GrimoireBook.Stat stat) font.split(stat.text(), PAGE_W).forEach(line -> add(new Line(line, 9, INK)));
+            else if (part instanceof GrimoireBook.Heading heading) heading(heading.text());
+            else if (part instanceof GrimoireBook.Link link) add(new Line(fit(link.text(), PAGE_W - 11), 11, link.entry()));
+            else if (part instanceof GrimoireBook.ItemRow row) items(row.stacks());
+            else if (part instanceof GrimoireBook.Recipe recipe) recipe(recipe.id());
+            else if (part instanceof GrimoireBook.Portrait portrait) add(new Portrait(portrait.spell()));
+            else if (part instanceof GrimoireBook.PageBreak) newPage();
         }
     }
 
-    private static String percent(double fraction) {
-        return Ui.number(Math.round(fraction * 1000) / 10.0) + "%";
+    private void ribbon(Component title, Component subtitle) {
+        ribbonTitle = title;
+        ribbonSubtitle = subtitle;
     }
 
     private void newPage() {
@@ -145,221 +193,429 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void add(Block block) {
-        // Spacing never opens a page, nor starts one.
-        if (block instanceof Gap && (used == 0 || used + block.height() > PAGE_H)) return;
-        if (used + block.height() > PAGE_H) newPage();
-        pages.get(pages.size() - 1).add(block);
-        used += block.height();
-    }
-
-    private void chapter(String key) {
-        Component name = Component.translatable("grimoire.ancientarcana." + key + ".title");
-        newPage();
-        chapterNames.add(name);
-        chapterPages.add(pages.size() - 1);
-        title(name);
-    }
-
-    private void title(Component text) {
-        font.split(text, PAGE_W).forEach(line -> add(new Line(line, HEADING, 10, -1)));
-        add(new Gap(4, true));
-    }
-
-    private void subtitle(Component text) {
-        List<FormattedCharSequence> lines = font.split(text, PAGE_W);
-        // Never leave a heading alone at the bottom of a page.
-        if (used + lines.size() * 10 + 20 > PAGE_H) newPage();
-        lines.forEach(line -> add(new Line(line, HEADING, 10, -1)));
-    }
-
-    private void text(String key, Object... args) {
-        paragraph(Component.translatable("grimoire.ancientarcana." + key, args), INK);
-    }
-
-    private void paragraph(Component text, int color) {
-        font.split(text, PAGE_W).forEach(line -> add(new Line(line, color, 9, -1)));
-        add(new Gap(4, false));
-    }
-
-    /** Text lines without trailing space, so that a spell fits on one page. */
-    private void compact(Component text) {
-        font.split(text, PAGE_W).forEach(line -> add(new Line(line, INK, 9, -1)));
-    }
-
-    private void spell(Spell spell) {
-        newPage();
-        add(new SpellHeader(spell));
-        paragraph(spell.description(), INK);
-        compact(Ui.costText(spell));
-        compact(Component.translatable("screen.ancientarcana.cooldown", Ui.time(spell.cooldownSeconds())));
-        compact(Component.translatable("grimoire.ancientarcana.requires_mana", spell.requiredMana()));
-        if (!spell.prerequisites().isEmpty()) {
-            Component names = spell.prerequisites().stream().map(Spells::get).filter(java.util.Objects::nonNull).map(s -> (Component) s.displayName())
-                    .reduce((a, b) -> a.copy().append(", ").append(b)).orElse(Component.empty());
-            compact(Component.translatable("grimoire.ancientarcana.requires", names));
+        if (used + block.height > PAGE_H) {
+            // Spacing never opens a page.
+            if (block instanceof Space) return;
+            newPage();
         }
-        add(new Gap(3, false));
-        items(spell.ingredients());
+        pages.get(pages.size() - 1).add(block);
+        used += block.height;
+    }
+
+    private void pageTitle(Component text) {
+        add(new Title(text));
+        add(new Rule());
+    }
+
+    private void heading(Component text) {
+        // Never leave a heading alone at the bottom of a page.
+        if (used + 26 > PAGE_H) newPage();
+        if (used > 0) add(new Space(3));
+        font.split(text, PAGE_W).forEach(line -> add(new Line(line, 11, HEADING)));
+    }
+
+    private void paragraph(Component text) {
+        List<FormattedCharSequence> lines = font.split(text, PAGE_W);
+        // Paragraphs are only split when they are longer than a page.
+        if (used + lines.size() * 9 > PAGE_H && lines.size() * 9 <= PAGE_H) newPage();
+        lines.forEach(line -> add(new Line(line, 9, INK)));
+        add(new Space(4));
     }
 
     private void items(List<ItemStack> stacks) {
         for (int i = 0; i < stacks.size(); i += 6) add(new ItemRow(stacks.subList(i, Math.min(stacks.size(), i + 6))));
-        add(new Gap(3, false));
+        add(new Space(4));
     }
 
-    private void recipe() {
-        ItemStack plank = new ItemStack(Items.OAK_PLANKS), log = new ItemStack(Items.OAK_LOG), book = new ItemStack(ModItems.ANCIENT_GRIMOIRE.get());
-        add(new ItemRow(List.of(plank, plank, plank)));
-        add(new ItemRow(List.of(log, book, log)));
-        add(new ItemRow(List.of(log, ItemStack.EMPTY, log)));
-        add(new Gap(3, false));
+    private void recipe(ResourceLocation id) {
+        if (minecraft == null || minecraft.level == null) return;
+        minecraft.level.getRecipeManager().byKey(id).ifPresent(recipe -> {
+            if (recipe.getIngredients().size() != 9) return;
+            add(new Crafting(recipe.getIngredients(), recipe.getResultItem(minecraft.level.registryAccess())));
+            add(new Space(4));
+        });
     }
 
     // ------------------------------------------------------------------ blocks
 
-    private final class Line implements Block {
-        private final FormattedCharSequence text;
-        private final int color, height, link;
+    /** A piece of a page with a fixed height. */
+    private abstract static class Block {
+        final int height;
 
-        Line(FormattedCharSequence text, int color, int height, int link) {
+        Block(int height) { this.height = height; }
+
+        abstract void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY);
+
+        /** @return what a click there opens, or null */
+        String click(int x, int y, double mouseX, double mouseY) { return null; }
+    }
+
+    private static final class Space extends Block {
+        Space(int height) { super(height); }
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {}
+    }
+
+    private static final class Rule extends Block {
+        Rule() { super(12); }
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) { sprite(g, x + 3, y + 1, 160, 200, 110, 7); }
+    }
+
+    private final class Title extends Block {
+        private final Component text;
+
+        Title(Component text) {
+            super(11);
+            this.text = text;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            g.drawString(font, text, x + (PAGE_W - font.width(text)) / 2, y, HEADING, false);
+        }
+    }
+
+    private final class Line extends Block {
+        private final FormattedCharSequence text;
+        private final int color;
+        private final String entry;
+
+        Line(FormattedCharSequence text, int height, int color) {
+            super(height);
             this.text = text;
             this.color = color;
-            this.height = height;
-            this.link = link;
+            this.entry = null;
         }
 
-        @Override public int height() { return height; }
-        @Override public int link() { return link; }
-
-        @Override
-        public void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
-            boolean hover = link >= 0 && over(mouseX, mouseY, x, y, PAGE_W, height);
-            g.drawString(font, text, x, y, hover ? 0xA050E0 : color, false);
+        /** A link to another entry. */
+        Line(FormattedCharSequence text, int height, String entry) {
+            super(height);
+            this.text = text;
+            this.color = HEADING;
+            this.entry = entry;
         }
-    }
 
-    private record Gap(int height, boolean rule) implements Block {
-        @Override
-        public void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
-            if (rule) g.fill(x, y, x + PAGE_W, y + 1, 0x80805030);
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            if (entry == null) {
+                g.drawString(font, text, x, y, color, false);
+                return;
+            }
+            boolean hover = over(mouseX, mouseY, x, y, PAGE_W, height);
+            g.drawString(font, "»", x + 2, y, FADED, false);
+            int end = g.drawString(font, text, x + 11, y, hover ? HOVER : color, false);
+            g.fill(x + 11, y + 9, end, y + 10, hover ? HOVER : 0x605B1A8C);
         }
-    }
 
-    private final class SpellHeader implements Block {
-        private final Spell spell;
-
-        SpellHeader(Spell spell) { this.spell = spell; }
-
-        @Override public int height() { return 26; }
-
-        @Override
-        public void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
-            boolean known = minecraft != null && minecraft.player != null && MagicCapability.get(minecraft.player).knows(spell);
-            Ui.node(g, spell, x, y, known ? Ui.GREEN : 0xFF6B4A1E, true);
-            List<FormattedCharSequence> lines = font.split(spell.displayName(), PAGE_W - 27);
-            for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x + 27, y + (lines.size() == 1 ? 7 : 2) + i * 10, HEADING, false);
+        @Override String click(int x, int y, double mouseX, double mouseY) {
+            return entry != null && over(mouseX, mouseY, x, y, PAGE_W, height) ? ENTRY + entry : null;
         }
     }
 
-    private final class ItemRow implements Block {
+    private final class ItemRow extends Block {
         private final List<ItemStack> stacks;
 
-        ItemRow(List<ItemStack> stacks) { this.stacks = stacks; }
+        ItemRow(List<ItemStack> stacks) {
+            super(19);
+            this.stacks = stacks;
+        }
 
-        @Override public int height() { return 19; }
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int start = x + (PAGE_W - stacks.size() * 19 + 1) / 2;
+            for (int i = 0; i < stacks.size(); i++) slot(g, stacks.get(i), start + i * 19, y, mouseX, mouseY);
+        }
+    }
 
-        @Override
-        public void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
-            for (int i = 0; i < stacks.size(); i++) {
-                int ix = x + i * 19;
-                g.fill(ix, y, ix + 18, y + 18, 0x40805030);
-                ItemStack stack = stacks.get(i);
-                if (stack.isEmpty()) continue;
-                g.renderItem(stack, ix + 1, y + 1);
-                g.renderItemDecorations(font, stack, ix + 1, y + 1);
-                if (over(mouseX, mouseY, ix, y, 18, 18)) tooltip = stack;
+    private final class Crafting extends Block {
+        private final List<Ingredient> ingredients;
+        private final ItemStack result;
+
+        Crafting(List<Ingredient> ingredients, ItemStack result) {
+            super(57);
+            this.ingredients = ingredients;
+            this.result = result;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int turn = (int) (net.minecraft.Util.getMillis() / 1000 % 100000);
+            for (int i = 0; i < 9; i++) {
+                ItemStack[] options = ingredients.get(i).getItems();
+                slot(g, options.length == 0 ? ItemStack.EMPTY : options[turn % options.length], x + 10 + i % 3 * 19, y + i / 3 * 19, mouseX, mouseY);
+            }
+            sprite(g, x + 70, y + 23, 280, 200, 18, 10);
+            slot(g, result, x + 91, y + 19, mouseX, mouseY);
+        }
+    }
+
+    private final class Portrait extends Block {
+        private final Spell spell;
+
+        Portrait(Spell spell) {
+            super(37);
+            this.spell = spell;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int px = x + (PAGE_W - 36) / 2;
+            boolean known = minecraft != null && minecraft.player != null && MagicCapability.get(minecraft.player).knows(spell);
+            g.fill(px, y, px + 36, y + 36, known ? Ui.GREEN : 0xFF6B4A1E);
+            g.fill(px + 1, y + 1, px + 35, y + 35, 0xFF1A1028);
+            g.blit(spell.icon(), px + 2, y + 2, 0, 0, 32, 32, 32, 32);
+            if (known && over(mouseX, mouseY, px, y, 36, 36)) tooltip = List.of(Component.translatable("screen.ancientarcana.learned"));
+        }
+    }
+
+    private final class BigIcon extends Block {
+        private final Icon icon;
+
+        BigIcon(Icon icon) {
+            super(40);
+            this.icon = icon;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) { icon(g, icon, x + (PAGE_W - 32) / 2, y + 2, 32); }
+    }
+
+    private final class EntryRow extends Block {
+        private final Entry entry;
+
+        EntryRow(Entry entry) {
+            super(12);
+            this.entry = entry;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            boolean hover = over(mouseX, mouseY, x, y, PAGE_W, height);
+            if (hover) g.fill(x, y, x + PAGE_W, y + 12, 0x305B1A8C);
+            icon(g, entry.icon(), x + 2, y + 1, 10);
+            g.drawString(font, fit(entry.title(), PAGE_W - 18), x + 16, y + 2, hover ? HOVER : INK, false);
+        }
+
+        @Override String click(int x, int y, double mouseX, double mouseY) {
+            return over(mouseX, mouseY, x, y, PAGE_W, height) ? ENTRY + entry.id() : null;
+        }
+    }
+
+    /** Something the reader has yet to discover. It cannot be opened and says nothing else. */
+    private final class UnknownRow extends Block {
+        UnknownRow() { super(12); }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            g.fill(x + 2, y + 1, x + 12, y + 11, 0xFF1A1028);
+            g.drawString(font, "?", x + 5, y + 2, 0xFF8F7AA6, false);
+            g.drawString(font, "?", x + 16, y + 2, FADED, false);
+        }
+    }
+
+    /** Only secrets already hinted at count as missing; before that the bar is full. */
+    private final class Progress extends Block {
+        Progress() { super(24); }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int known = book.entries().size(), total = known + book.unknown();
+            g.drawString(font, Component.translatable("grimoire.ancientarcana.unlocked"), x, y, INK, false);
+            g.fill(x, y + 11, x + PAGE_W, y + 23, 0xFF2A1238);
+            g.fillGradient(x + 1, y + 12, x + 1 + (PAGE_W - 2) * known / total, y + 22, 0xFFB877F2, 0xFF6A25A8);
+            g.drawCenteredString(font, known + " / " + total, x + PAGE_W / 2, y + 13, 0xFFFFFFFF);
+        }
+    }
+
+    /** One icon per category; they are faded until the mouse is over them. */
+    private final class CategoryGrid extends Block {
+        private static final int CELL_H = 26;
+        // Always two rows, so that the caption fits below.
+        private final int columns = (book.categories.size() + 1) / 2, cellWidth = PAGE_W / columns;
+        private final float[] glow = new float[book.categories.size()];
+        private Category hovered;
+
+        CategoryGrid() { super(2 * CELL_H + 2); }
+
+        private int at(int x, int y, double mouseX, double mouseY) {
+            for (int i = 0; i < glow.length; i++) {
+                if (over(mouseX, mouseY, x + i % columns * cellWidth, y + i / columns * CELL_H, cellWidth, CELL_H)) return i;
+            }
+            return -1;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int over = at(x, y, mouseX, mouseY);
+            hovered = over < 0 ? null : book.categories.get(over);
+            float step = Minecraft.getInstance().getDeltaFrameTime() / 4;
+            for (int i = 0; i < glow.length; i++) {
+                glow[i] = net.minecraft.util.Mth.clamp(glow[i] + (i == over ? step : -step), 0, 1);
+                int ix = x + i % columns * cellWidth + (cellWidth - 16) / 2, iy = y + i / columns * CELL_H + 5 - Math.round(glow[i] * 2);
+                icon(g, book.categories.get(i).icon(), ix, iy, 16);
+                int veil = (int) (0x70 * (1 - glow[i]));
+                if (veil < 4) continue;
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200); // above the items
+                g.fill(ix, iy, ix + 16, iy + 16, veil << 24 | 0xE8DAB6);
+                g.pose().popPose();
+            }
+        }
+
+        @Override String click(int x, int y, double mouseX, double mouseY) {
+            int i = at(x, y, mouseX, mouseY);
+            return i < 0 ? null : CATEGORY + book.categories.get(i).id();
+        }
+    }
+
+    /** Name and summary of the category under the mouse. */
+    private final class Caption extends Block {
+        private final CategoryGrid grid;
+
+        Caption(CategoryGrid grid) {
+            super(60);
+            this.grid = grid;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            Category category = grid.hovered;
+            if (category != null) g.drawString(font, category.title(), x + (PAGE_W - font.width(category.title())) / 2, y, HEADING, false);
+            Component text = category == null ? Component.translatable("grimoire.ancientarcana.hint") : category.description();
+            int line = category == null ? y : y + 12;
+            for (FormattedCharSequence part : font.split(text, PAGE_W)) {
+                if (line + 9 > y + height) break;
+                g.drawString(font, part, x + (PAGE_W - font.width(part)) / 2, line, category == null ? FADED : INK, false);
+                line += 9;
             }
         }
     }
 
-    // ------------------------------------------------------------------ screen
+    private final class SearchBox extends Block {
+        SearchBox() { super(16); }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            g.fill(x, y, x + PAGE_W, y + 14, 0xFFA8722F);
+            g.fill(x + 1, y + 1, x + PAGE_W - 1, y + 13, 0xFF2A1238);
+            search.setY(y + 3);
+            search.render(g, mouseX, mouseY, 0);
+            if (query.isEmpty()) g.drawString(font, search.getMessage(), x + 8, y + 3, 0xFF8F7AA6, false);
+        }
+    }
+
+    // ------------------------------------------------------------------ drawing
 
     private static boolean over(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
+    private static void sprite(GuiGraphics g, int x, int y, int u, int v, int w, int h) { g.blit(TEXTURE, x, y, w, h, u, v, w, h, 512, 256); }
+
+    private static void icon(GuiGraphics g, Icon icon, int x, int y, int size) {
+        if (icon.spell() != null) {
+            g.blit(icon.spell().icon(), x, y, size, size, 0, 0, 32, 32, 32, 32);
+            return;
+        }
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(size / 16f, size / 16f, 1);
+        g.renderFakeItem(icon.stack(), 0, 0);
+        g.pose().popPose();
+    }
+
+    private void slot(GuiGraphics g, ItemStack stack, int x, int y, int mouseX, int mouseY) {
+        g.fill(x, y, x + 18, y + 18, 0x40805030);
+        if (stack.isEmpty()) return;
+        g.renderItem(stack, x + 1, y + 1);
+        g.renderItemDecorations(font, stack, x + 1, y + 1);
+        if (over(mouseX, mouseY, x, y, 18, 18)) tooltipItem = stack;
+    }
+
+    private FormattedCharSequence fit(Component text, int width) {
+        if (font.width(text) <= width) return text.getVisualOrderText();
+        return Component.literal(font.substrByWidth(text, width - font.width("...")).getString() + "...").getVisualOrderText();
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        g.blit(BACKGROUND, left, top, W, H, 0, 0, W, H, 512, 256);
-        tooltip = ItemStack.EMPTY;
+        tooltip = List.of();
+        tooltipItem = ItemStack.EMPTY;
+        sprite(g, left, top, 0, 0, W, H);
         for (int side = 0; side < 2; side++) {
-            int index = spread * 2 + side;
+            int index = view.spread * 2 + side;
             if (index >= pages.size()) continue;
-            int x = left + (side == 0 ? LEFT_PAGE : RIGHT_PAGE), y = top + PAGE_Y;
+            int x = pageX(side), y = top + PAGE_Y;
             for (Block block : pages.get(index)) {
                 block.draw(g, x, y, mouseX, mouseY);
-                y += block.height();
+                y += block.height;
             }
-            String number = Integer.toString(index + 1);
-            g.drawString(font, number, x + (PAGE_W - font.width(number)) / 2, top + H - 24, FADED, false);
+            if (pages.size() > 2) {
+                String number = Integer.toString(index + 1);
+                g.drawString(font, number, x + (PAGE_W - font.width(number)) / 2, top + H - 23, FADED, false);
+            }
         }
-        arrow(g, "«", 0, spread > 0, mouseX, mouseY);
-        arrow(g, "»", 1, (spread + 1) * 2 < pages.size(), mouseX, mouseY);
-        if (!tooltip.isEmpty()) g.renderTooltip(font, tooltip, mouseX, mouseY);
+        if (view.spread == 0) {
+            sprite(g, left - 8, top + 12, 0, 200, 152, 28);
+            g.drawString(font, fit(ribbonTitle, 124), left + 12, top + 16, 0xFFFFD24A, false);
+            g.drawString(font, fit(ribbonSubtitle, 118), left + 18, top + 25, 0xFFC9A6EE, false);
+        }
+        if (canTurn(-1)) button(g, 0, mouseX, mouseY, "gui.ancientarcana.previous");
+        if (canTurn(1)) button(g, 1, mouseX, mouseY, "gui.ancientarcana.next");
+        if (!view.target.equals(HOME)) button(g, 2, mouseX, mouseY, "gui.back");
+        if (!tooltipItem.isEmpty()) g.renderTooltip(font, tooltipItem, mouseX, mouseY);
+        else if (!tooltip.isEmpty()) g.renderComponentTooltip(font, tooltip, mouseX, mouseY);
     }
 
-    private int arrowX(int side) { return left + (side == 0 ? 16 : W - 28); }
+    private int pageX(int side) { return left + (side == 0 ? LEFT_PAGE : RIGHT_PAGE); }
 
-    private void arrow(GuiGraphics g, String text, int side, boolean enabled, int mouseX, int mouseY) {
-        if (!enabled) return;
-        boolean hover = over(mouseX, mouseY, arrowX(side) - 4, top + H - 28, 18, 16);
-        g.drawString(font, text, arrowX(side), top + H - 24, hover ? 0xA050E0 : HEADING, false);
+    /** 0: previous pages, 1: next pages, 2: back, over the spine. */
+    private int buttonX(int button) { return left + new int[]{30, W - 48, W / 2 - 11}[button]; }
+
+    private boolean overButton(int button, double mx, double my) { return over(mx, my, buttonX(button), top + H - 26, 22, 14); }
+
+    private void button(GuiGraphics g, int button, int mouseX, int mouseY, String name) {
+        boolean hover = overButton(button, mouseX, mouseY);
+        if (button == 2) sprite(g, buttonX(button), top + H - 26, hover ? 304 : 280, 226, 22, 14);
+        else sprite(g, buttonX(button) + 2, top + H - 24, button == 0 ? 300 : 280, hover ? 212 : 200, 18, 10);
+        if (hover) tooltip = List.of(Component.translatable(name));
     }
 
-    private void turnTo(int newSpread) {
-        if (newSpread < 0 || newSpread * 2 >= pages.size() || newSpread == spread) return;
-        spread = lastSpread = newSpread;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
-    }
+    // ------------------------------------------------------------------ input
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 1) {
-            turnTo(0); // back to the contents
+        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || button == GLFW.GLFW_MOUSE_BUTTON_4) {
+            back();
             return true;
         }
-        if (over(mx, my, arrowX(0) - 4, top + H - 28, 18, 16)) turnTo(spread - 1);
-        else if (over(mx, my, arrowX(1) - 4, top + H - 28, 18, 16)) turnTo(spread + 1);
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return super.mouseClicked(mx, my, button);
+        if (overButton(0, mx, my) && canTurn(-1)) turn(-1);
+        else if (overButton(1, mx, my) && canTurn(1)) turn(1);
+        else if (overButton(2, mx, my) && !view.target.equals(HOME)) back();
         else {
             for (int side = 0; side < 2; side++) {
-                int index = spread * 2 + side;
+                int index = view.spread * 2 + side;
                 if (index >= pages.size()) continue;
-                int x = left + (side == 0 ? LEFT_PAGE : RIGHT_PAGE), y = top + PAGE_Y;
+                int y = top + PAGE_Y;
                 for (Block block : pages.get(index)) {
-                    if (block.link() >= 0 && over(mx, my, x, y, PAGE_W, block.height())) {
-                        turnTo(block.link() / 2);
+                    String target = block.click(pageX(side), y, mx, my);
+                    if (target != null) {
+                        open(target);
                         return true;
                     }
-                    y += block.height();
+                    y += block.height;
                 }
             }
-            return super.mouseClicked(mx, my, button);
+            if (search.isVisible()) search.mouseClicked(mx, my, button); // moves the caret; the box never loses focus
         }
         return true;
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        turnTo(spread - (int) Math.signum(delta));
+        turn(delta > 0 ? -1 : 1);
         return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) onClose();
-        else if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP) turnTo(spread - 1);
-        else if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN) turnTo(spread + 1);
+        if (key == GLFW.GLFW_KEY_ESCAPE) return super.keyPressed(key, scan, modifiers);
+        if (key == GLFW.GLFW_KEY_PAGE_UP) turn(-1);
+        else if (key == GLFW.GLFW_KEY_PAGE_DOWN) turn(1);
+        else if (search.isVisible()) return search.keyPressed(key, scan, modifiers) || search.canConsumeInput();
+        else if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) onClose();
+        else if (key == GLFW.GLFW_KEY_LEFT) turn(-1);
+        else if (key == GLFW.GLFW_KEY_RIGHT) turn(1);
+        else if (key == GLFW.GLFW_KEY_BACKSPACE) back();
         else return super.keyPressed(key, scan, modifiers);
         return true;
     }

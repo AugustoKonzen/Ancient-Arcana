@@ -2,21 +2,29 @@ package com.ancientarcana.event;
 
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.magic.*;
+import com.ancientarcana.spell.School;
+import com.ancientarcana.spell.Spell;
 import com.ancientarcana.spell.Spells;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Operator tools for balancing: /ancientarcana learnall | reset | refill | maxmana <value>. */
+import java.util.Collection;
+import java.util.function.BiConsumer;
+
+/** Operator tools for balancing: /ancientarcana learnall | learncommon | learnunorthodox | reset | refill | maxmana <value>. */
 public final class ArcanaCommand {
     private ArcanaCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ancientarcana").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("learnall").executes(c -> apply(c.getSource(), (p, m) -> Spells.all().forEach(m::learn))))
+                .then(Commands.literal("learnall").executes(c -> teach(c.getSource(), Spells.all())))
+                .then(Commands.literal("learncommon").executes(c -> teach(c.getSource(), Spells.taught())))
+                .then(Commands.literal("learnunorthodox").executes(c -> teach(c.getSource(), Spells.ofSchool(School.UNORTHODOX))))
                 .then(Commands.literal("reset").executes(c -> apply(c.getSource(), (p, m) -> {
                     m.forgetAll();
                     m.setProgression(0);
@@ -32,8 +40,11 @@ public final class ArcanaCommand {
                 }))));
     }
 
-    private static int apply(CommandSourceStack source, java.util.function.BiConsumer<ServerPlayer, PlayerMagic> action)
-            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int teach(CommandSourceStack source, Collection<Spell> spells) throws CommandSyntaxException {
+        return apply(source, (p, m) -> spells.forEach(m::learn));
+    }
+
+    private static int apply(CommandSourceStack source, BiConsumer<ServerPlayer, PlayerMagic> action) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         action.accept(player, MagicCapability.get(player));
         SpellEngine.sync(player);

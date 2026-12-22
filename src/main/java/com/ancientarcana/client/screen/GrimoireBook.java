@@ -1,0 +1,285 @@
+package com.ancientarcana.client.screen;
+
+import com.ancientarcana.AncientArcana;
+import com.ancientarcana.client.ClientSetup;
+import com.ancientarcana.config.AAConfig;
+import com.ancientarcana.elemental.Affinity;
+import com.ancientarcana.item.weapon.ElementalWeaponItem;
+import com.ancientarcana.magic.PlayerMagic;
+import com.ancientarcana.registry.ModBlocks;
+import com.ancientarcana.registry.ModItems;
+import com.ancientarcana.spell.School;
+import com.ancientarcana.spell.Spell;
+import com.ancientarcana.spell.Spells;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.registries.RegistryObject;
+
+import javax.annotation.Nullable;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Contents of the grimoire: categories, their entries and what each entry says, without any layout. Numbers, spells
+ * and requirements come from the live definitions and the synchronised config, so the text cannot disagree with the rules.
+ */
+final class GrimoireBook {
+    static final String INDEX = "index";
+
+    /** Something drawn as 16x16: an item or a spell. */
+    record Icon(ItemStack stack, @Nullable Spell spell) {
+        static Icon of(ItemLike item) { return new Icon(new ItemStack(item), null); }
+        static Icon of(Spell spell) { return new Icon(ItemStack.EMPTY, spell); }
+    }
+
+    /** Pieces of an entry, in reading order. */
+    sealed interface Part {}
+    record Text(Component text) implements Part {}
+    /** A short text, without space after it. */
+    record Stat(Component text) implements Part {}
+    record Heading(Component text) implements Part {}
+    /** A line that opens another entry. */
+    record Link(Component text, String entry) implements Part {}
+    record ItemRow(List<ItemStack> stacks) implements Part {}
+    record Recipe(ResourceLocation id) implements Part {}
+    record Portrait(Spell spell) implements Part {}
+    record PageBreak() implements Part {}
+
+    /** @param unknown how many more entries exist that the reader may not know anything about */
+    record Category(String id, Icon icon, List<Entry> entries, int unknown) {
+        Component title() { return Component.translatable("grimoire.ancientarcana.category." + id); }
+        Component description() { return Component.translatable("grimoire.ancientarcana.category." + id + ".desc"); }
+    }
+
+    record Entry(String id, Category category, Component title, Icon icon, List<Part> parts) {
+        private Entry text(String key, Object... args) {
+            parts.add(new Text(Component.translatable("grimoire.ancientarcana." + key, args)));
+            return this;
+        }
+
+        private Entry with(Part part) {
+            parts.add(part);
+            return this;
+        }
+
+        /** Everything readable in the entry, items included. */
+        private String searchable() {
+            StringBuilder all = new StringBuilder(title.getString()).append(' ').append(category.title().getString());
+            for (Part part : parts) {
+                all.append(' ');
+                if (part instanceof Text t) all.append(t.text.getString());
+                else if (part instanceof Stat s) all.append(s.text.getString());
+                else if (part instanceof Heading h) all.append(h.text.getString());
+                else if (part instanceof Link l) all.append(l.text.getString());
+                else if (part instanceof ItemRow row) row.stacks.forEach(s -> all.append(s.getHoverName().getString()).append(' '));
+            }
+            return " " + normalize(all.toString());
+        }
+    }
+
+    final List<Category> categories = new ArrayList<>();
+
+    /** @param magic what the reader knows; only decides about the unorthodox spells, the rest is open to everyone */
+    /** @param creative everything can be cast, so nothing is kept secret */
+    GrimoireBook(PlayerMagic magic, boolean creative) {
+        Category basics = category("basics", Icon.of(ModItems.ANCIENT_GRIMOIRE.get()));
+        entry(basics, "first_steps", Icon.of(Items.COMPASS)).text("first_steps.tower").text("first_steps.table").text("first_steps.learn");
+        entry(basics, "mana", Icon.of(Items.LAPIS_LAZULI)).text("mana", AAConfig.BASE_MANA.get())
+                .text("mana.regen", Ui.number(AAConfig.REGEN_FLAT.get()), Ui.number(AAConfig.REGEN_PERCENT.get() * 100));
+        entry(basics, "casting", Icon.of(Items.BLAZE_ROD))
+                .text("casting.controls", ClientSetup.SPELL_MENU.getTranslatedKeyMessage(), ClientSetup.CAST.getTranslatedKeyMessage())
+                .text("casting.interact");
+        entry(basics, "cooldown", Icon.of(Items.CLOCK)).text("cooldown");
+        entry(basics, "channel", Icon.of(Items.END_CRYSTAL)).text("channel", Ui.number(AAConfig.CHANNEL_INTERVAL.get() / 20.0));
+
+        Category progress = category("progress", Icon.of(Items.EXPERIENCE_BOTTLE));
+        entry(progress, "learning", Icon.of(Items.WRITABLE_BOOK)).text("learning").text("learning.requirements").text("learning.tree");
+        entry(progress, "practice", Icon.of(Items.AMETHYST_SHARD)).text("practice", Ui.number(AAConfig.PRACTICE_RATE.get() * 100));
+        Entry study = entry(progress, "study", Icon.of(Items.BOOKSHELF)).text("study");
+        List<Spell> byMana = Spells.taught().stream().sorted(Comparator.comparingInt(Spell::requiredMana)).toList();
+        int bonus = -1;
+        for (Spell spell : byMana) {
+            if (spell.studyBonus() == bonus) continue;
+            bonus = spell.studyBonus();
+            study.text("study.line", spell.requiredMana(), bonus);
+        }
+        entry(progress, "limit", Icon.of(Items.NETHER_STAR)).text("limit", AAConfig.NATURAL_MANA_CAP.get());
+        Entry path = entry(progress, "path", Icon.of(Items.FILLED_MAP)).text("path");
+        int required = -1;
+        for (Spell spell : byMana) {
+            if (spell.requiredMana() != required) {
+                required = spell.requiredMana();
+                path.with(new Heading(Component.translatable("grimoire.ancientarcana.path.mana", required)));
+            }
+            path.with(new Link(spell.displayName(), id(spell)));
+        }
+
+        for (School school : School.TAUGHT) {
+            List<Spell> spells = Spells.ofSchool(school);
+            Category category = category(school.key(), Icon.of(school == School.DARKNESS ? spells.get(spells.size() - 1) : spells.get(school == School.ELEMENTAL ? 1 : 0)));
+            for (Spell spell : spells) spell(category, spell);
+            if (school == School.DARKNESS) catalysts(category);
+        }
+        unorthodox(magic, creative);
+
+        Category items = category("items", Icon.of(ModItems.ANCIENT_SPELL_GLOVE.get()));
+        entry(items, "grimoire", Icon.of(ModItems.ANCIENT_GRIMOIRE.get())).with(row(ModItems.ANCIENT_GRIMOIRE.get())).text("grimoire").text("grimoire.use");
+        entry(items, "glove", Icon.of(ModItems.ANCIENT_SPELL_GLOVE.get())).with(row(ModItems.ANCIENT_SPELL_GLOVE.get()))
+                .text("glove", percent(AAConfig.GLOVE_POWER.get() - 1), percent(AAConfig.GLOVE_RANGE.get() - 1)).text("glove.use");
+        crafted(entry(items, "scriptorium", Icon.of(ModItems.ANCIENT_SCRIPTORIUM.get())).text("scriptorium").text("scriptorium.use"), "ancient_scriptorium").text("scriptorium.craft");
+        ItemLike[] essences = ModItems.ESSENCES.values().stream().map(RegistryObject::get).toArray(ItemLike[]::new);
+        entry(items, "essences", Icon.of(ModItems.ELEMENTAL_ESSENCE.get())).with(row(ModItems.ELEMENTAL_ESSENCE.get())).text("essences")
+                .with(row(essences)).text("essences.pure").text("essences.use").with(link("temple"));
+        crafted(entry(items, "crystal", Icon.of(ModItems.ELEMENTAL_CRYSTAL.get())).with(row(ModItems.ELEMENTAL_CRYSTAL.get())).text("crystal"), "elemental_crystal");
+        entry(items, "fragment", Icon.of(ModItems.ELEMENTAL_FRAGMENT.get())).with(row(ModItems.ELEMENTAL_FRAGMENT.get())).text("fragment").text("fragment.where").with(link("temple"));
+        entry(items, "core", Icon.of(ModItems.PRIMORDIAL_CORE.get())).with(row(ModItems.PRIMORDIAL_CORE.get())).text("core").text("core.use");
+        crafted(entry(items, "offering", Icon.of(ModItems.PRIMORDIAL_OFFERING.get())).with(row(ModItems.PRIMORDIAL_OFFERING.get())).text("offering").text("offering.use"), "primordial_offering").with(link("temple"));
+        entry(items, "temple_blocks", Icon.of(ModBlocks.ELEMENTAL_BRAZIER.get())).with(row(ModBlocks.ARCANE_BRICKS.get(), ModBlocks.ARCANE_TILES.get(), ModBlocks.PRIMORDIAL_STONE.get()))
+                .text("temple_blocks").with(row(ModBlocks.RUNES.values().stream().map(RegistryObject::get).toArray(ItemLike[]::new))).text("temple_blocks.runes")
+                .with(row(ModBlocks.ELEMENTAL_BRAZIER.get())).text("temple_blocks.brazier");
+
+        Category weapons = category("weapons", Icon.of(ModItems.FLAMEBRAND.get()));
+        for (var weapon : ModItems.WEAPONS) weapon(weapons, weapon.getId().getPath(), weapon.get());
+
+        Category structures = category("structures", Icon.of(Items.CRACKED_STONE_BRICKS));
+        entry(structures, "tower", Icon.of(Items.CRACKED_STONE_BRICKS)).text("tower").text("tower.climb")
+                .with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.treasure")))
+                .text("tower.always").with(row(ModItems.ANCIENT_GRIMOIRE.get())).text("tower.maybe").with(row(ModItems.ANCIENT_SPELL_GLOVE.get()));
+        entry(structures, "temple", Icon.of(ModBlocks.RUNES.get(Affinity.FIRE).get())).text("temple").text("temple.wings").text("temple.creatures").text("temple.seals").text("temple.secrets")
+                .with(new Heading(Component.translatable("grimoire.ancientarcana.treasure"))).text("temple.treasure")
+                .with(row(ModItems.ELEMENTAL_ESSENCE.get(), ModItems.ELEMENTAL_FRAGMENT.get(), ModItems.ELEMENTAL_CRYSTAL.get())).with(row(essences))
+                .with(link("essences")).with(link("fragment")).with(link("crystal"));
+
+        category(INDEX, Icon.of(Items.SPYGLASS));
+    }
+
+    // ------------------------------------------------------------------ entries
+
+    private Category category(String id, Icon icon) {
+        return category(id, icon, 0);
+    }
+
+    private Category category(String id, Icon icon, int unknown) {
+        Category category = new Category(id, icon, new ArrayList<>(), unknown);
+        categories.add(category);
+        return category;
+    }
+
+    private static Entry add(Category category, String id, Component title, Icon icon) {
+        Entry entry = new Entry(id, category, title, icon, new ArrayList<>());
+        category.entries.add(entry);
+        return entry;
+    }
+
+    private static Entry entry(Category category, String id, Icon icon) {
+        return add(category, id, Component.translatable("grimoire.ancientarcana." + id + ".title"), icon);
+    }
+
+    static String id(Spell spell) { return "spell/" + spell.id().getPath(); }
+
+    /**
+     * The secret section: outside creative, absent until the reader knows one of its spells, and then without a word about the others.
+     * What Minor Inconvenience does must never be written here.
+     */
+    private void unorthodox(PlayerMagic magic, boolean creative) {
+        List<Spell> all = Spells.ofSchool(School.UNORTHODOX), known = all.stream().filter(s -> creative || magic.knows(s)).toList();
+        if (known.isEmpty()) return;
+        Category category = category(School.UNORTHODOX.key(), Icon.of(ModItems.ANCIENT_UNORTHODOX_THOME.get()), all.size() - known.size());
+        for (Spell spell : known) heading(category, spell).text("unorthodox.origin");
+    }
+
+    /** What every spell has: portrait, description, cost and cooldown. */
+    private static Entry heading(Category category, Spell spell) {
+        Entry entry = add(category, id(spell), spell.displayName(), Icon.of(spell)).with(new Portrait(spell)).with(new Text(spell.description()))
+                .with(new Stat(Ui.costText(spell))).with(new Stat(Component.translatable("screen.ancientarcana.cooldown", Ui.time(spell.cooldownSeconds()))));
+        if (spell.isChanneled()) entry.with(new Link(Component.translatable("grimoire.ancientarcana.channeled"), "channel"));
+        return entry;
+    }
+
+    private static void spell(Category category, Spell spell) {
+        Entry entry = heading(category, spell);
+        if (spell.id().getPath().equals("raise_dead")) entry.with(new Link(Component.translatable("grimoire.ancientarcana.catalysts.title"), "catalysts"));
+
+        entry.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.to_learn")))
+                .text("requires_mana", spell.requiredMana()).with(new ItemRow(spell.ingredients()));
+        List<Spell> before = spell.prerequisites().stream().map(Spells::get).filter(Objects::nonNull).toList();
+        links(entry, "requires", before);
+        links(entry, "leads_to", Spells.taught().stream().filter(s -> s.prerequisites().contains(spell.id())).toList());
+        entry.with(new Text(Component.translatable("screen.ancientarcana.study_bonus", spell.studyBonus())));
+    }
+
+    private static void links(Entry entry, String heading, List<Spell> spells) {
+        if (spells.isEmpty()) return;
+        entry.with(new Heading(Component.translatable("grimoire.ancientarcana." + heading)));
+        for (Spell spell : spells) entry.with(new Link(spell.displayName(), id(spell)));
+    }
+
+    private static void catalysts(Category category) {
+        Entry entry = entry(category, "catalysts", Icon.of(Items.SKELETON_SKULL)).with(row(Items.SKELETON_SKULL, Items.ZOMBIE_HEAD))
+                .text(AAConfig.CATALYST_EACH_CAST.get() ? "catalysts.each_cast" : "catalysts.permanent");
+        Spell raise = Spells.get(AncientArcana.id("raise_dead"));
+        if (raise == null) return;
+        entry.text("catalysts.cost", Ui.number(raise.manaCost()), Ui.number(raise.param("duration_seconds"))).with(new Link(raise.displayName(), id(raise)));
+    }
+
+    private static Link link(String entry) { return new Link(Component.translatable("grimoire.ancientarcana." + entry + ".title"), entry); }
+
+    /** Adds the recipe of an item, on a page of its own. */
+    private static Entry crafted(Entry entry, String recipe) {
+        return entry.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.recipe"))).with(new Recipe(AncientArcana.id(recipe)));
+    }
+
+    private static void weapon(Category category, String id, ElementalWeaponItem weapon) {
+        Entry entry = add(category, id, weapon.getDescription(), Icon.of(weapon)).with(row(weapon)).text("weapon." + id).with(new Text(weapon.description()));
+        crafted(entry, id).with(link("crystal")).with(link("fragment")).with(link("essences"));
+    }
+
+    private static ItemRow row(ItemLike... items) {
+        return new ItemRow(java.util.Arrays.stream(items).map(ItemStack::new).toList());
+    }
+
+    private static String percent(double fraction) {
+        return Ui.number(Math.round(fraction * 1000) / 10.0) + "%";
+    }
+
+    // ------------------------------------------------------------------ lookup
+
+    @Nullable
+    Category category(String id) {
+        return categories.stream().filter(c -> c.id.equals(id)).findFirst().orElse(null);
+    }
+
+    @Nullable
+    Entry entry(String id) {
+        return entries().stream().filter(e -> e.id.equals(id)).findFirst().orElse(null);
+    }
+
+    List<Entry> entries() {
+        return categories.stream().flatMap(c -> c.entries.stream()).toList();
+    }
+
+    int unknown() { return categories.stream().mapToInt(Category::unknown).sum(); }
+
+    /** Entries with words starting like every word typed, matching titles first. Case and accents are ignored. */
+    List<Entry> search(String query) {
+        String wanted = normalize(query).trim();
+        if (wanted.isEmpty()) return entries().stream().sorted(Comparator.comparing(e -> normalize(e.title.getString()))).toList();
+        String[] words = wanted.split("\\s+");
+        return entries().stream().filter(e -> {
+            String text = e.searchable();
+            for (String word : words) if (!text.contains(" " + word)) return false;
+            return true;
+        }).sorted(Comparator.comparingInt((Entry e) -> (" " + normalize(e.title.getString())).contains(" " + wanted) ? 0 : 1)).toList();
+    }
+
+    private static String normalize(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ");
+    }
+}

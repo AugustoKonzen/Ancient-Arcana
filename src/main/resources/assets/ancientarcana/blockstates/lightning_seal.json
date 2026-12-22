@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/lightning_seal" },
+  "lit=true": { "model": "ancientarcana:block/lightning_seal_active" }
+} }

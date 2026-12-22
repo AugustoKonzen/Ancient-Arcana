@@ -13,7 +13,9 @@ public enum Element {
     EARTH("spell_earth"),
     LIGHTNING("spell_lightning"),
     LIGHT("spell_light"),
-    DARKNESS("spell_darkness");
+    DARKNESS("spell_darkness"),
+    /** No enchantment improves it. */
+    CHAOS("spell_chaos");
 
     public final ResourceKey<DamageType> damageType;
 
