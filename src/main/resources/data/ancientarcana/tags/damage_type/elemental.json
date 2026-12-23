@@ -1,0 +1,6 @@
+{
+  "values": [
+    "ancientarcana:spell_fire", "ancientarcana:spell_ice", "ancientarcana:spell_wind", "ancientarcana:spell_earth", "ancientarcana:spell_lightning",
+    "#minecraft:is_fire", "#minecraft:is_lightning"
+  ]
+}
