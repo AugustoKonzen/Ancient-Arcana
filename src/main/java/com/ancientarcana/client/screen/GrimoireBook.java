@@ -4,6 +4,7 @@ import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.ClientSetup;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.elemental.Affinity;
+import com.ancientarcana.item.armor.ElementalArmorItem;
 import com.ancientarcana.item.weapon.ElementalWeaponItem;
 import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.registry.ModBlocks;
@@ -13,6 +14,7 @@ import com.ancientarcana.spell.Spell;
 import com.ancientarcana.spell.Spells;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -25,6 +27,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Contents of the grimoire: categories, their entries and what each entry says, without any layout. Numbers, spells
@@ -52,8 +55,12 @@ final class GrimoireBook {
     record Portrait(Spell spell) implements Part {}
     record PageBreak() implements Part {}
 
-    /** @param unknown how many more entries exist that the reader may not know anything about */
-    record Category(String id, Icon icon, List<Entry> entries, int unknown) {
+    /**
+     * @param parent the category this one is a part of, or null for those on the cover
+     * @param children its own parts, listed before its entries
+     * @param unknown how many more entries exist that the reader may not know anything about
+     */
+    record Category(String id, Icon icon, @Nullable Category parent, List<Category> children, List<Entry> entries, int unknown) {
         Component title() { return Component.translatable("grimoire.ancientarcana.category." + id); }
         Component description() { return Component.translatable("grimoire.ancientarcana.category." + id + ".desc"); }
     }
@@ -84,6 +91,7 @@ final class GrimoireBook {
         }
     }
 
+    /** Those on the cover. */
     final List<Category> categories = new ArrayList<>();
 
     /** @param magic what the reader knows; only decides about the unorthodox spells, the rest is open to everyone */
@@ -148,6 +156,8 @@ final class GrimoireBook {
         Category weapons = category("weapons", Icon.of(ModItems.FLAMEBRAND.get()));
         for (var weapon : ModItems.WEAPONS) weapon(weapons, weapon.getId().getPath(), weapon.get());
 
+        armors();
+
         Category structures = category("structures", Icon.of(Items.CRACKED_STONE_BRICKS));
         entry(structures, "tower", Icon.of(Items.CRACKED_STONE_BRICKS)).text("tower").text("tower.climb")
                 .with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.treasure")))
@@ -167,8 +177,14 @@ final class GrimoireBook {
     }
 
     private Category category(String id, Icon icon, int unknown) {
-        Category category = new Category(id, icon, new ArrayList<>(), unknown);
+        Category category = new Category(id, icon, null, new ArrayList<>(), new ArrayList<>(), unknown);
         categories.add(category);
+        return category;
+    }
+
+    private static Category part(Category parent, String id, Icon icon) {
+        Category category = new Category(id, icon, parent, new ArrayList<>(), new ArrayList<>(), 0);
+        parent.children.add(category);
         return category;
     }
 
@@ -241,6 +257,67 @@ final class GrimoireBook {
         crafted(entry, id).with(link("crystal")).with(link("fragment")).with(link("essences"));
     }
 
+    // ------------------------------------------------------------------ armors
+
+    /** One part per set of armor. */
+    private void armors() {
+        ElementalArmorItem[] pieces = ModItems.ELEMENTAL_ARMOR.values().stream().map(RegistryObject::get).toArray(ElementalArmorItem[]::new);
+        Icon icon = Icon.of(ModItems.ELEMENTAL_ARMOR.get(ArmorItem.Type.CHESTPLATE).get());
+        elementalArmor(part(category("armors", icon), "elemental_armor", icon), pieces);
+    }
+
+    private static void elementalArmor(Category category, ElementalArmorItem[] pieces) {
+        double resistance = 0, knockback = 0, toughness = 0;
+        int defense = 0;
+        for (ElementalArmorItem piece : pieces) {
+            resistance += piece.resistance();
+            knockback += piece.getMaterial().getKnockbackResistance();
+            toughness += piece.getToughness();
+            defense += piece.getDefense();
+        }
+        entry(category, "armor_about", Icon.of(ModItems.ANCIENT_GRIMOIRE.get())).with(row(pieces)).text("armor_about").text("armor_about.use").text("armor_about.craft")
+                .with(link("crystal")).with(link("fragment")).with(link("essences")).with(link("temple"));
+        entry(category, "armor_resistance", Icon.of(ModItems.ELEMENTAL_CRYSTAL.get())).text("armor_resistance").text("armor_resistance.vanilla").text("armor_resistance.physical")
+                .text("armor_resistance.total", ElementalArmorItem.percent(resistance));
+        for (ElementalArmorItem piece : pieces) piece(category, piece);
+
+        Entry set = entry(category, "armor_set", Icon.of(Items.NETHER_STAR)).with(row(pieces)).text("armor_set").with(new PageBreak()).with(new Heading(ElementalArmorItem.setName()));
+        ElementalArmorItem.setBonuses().forEach(bonus -> set.with(new Text(bonus)));
+        set.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_set.total")));
+        protection(set, defense, toughness, knockback, resistance);
+        set.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_set.magic")));
+        bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.power",
+                ElementalArmorItem.percent(AAConfig.armorValue("helmet_elemental_power") + AAConfig.armorValue("set_elemental_power"))));
+        bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.mana", Ui.number(AAConfig.armorValue("leggings_max_mana")), ElementalArmorItem.percent("set_mana_regen")));
+        bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.cooldown", ElementalArmorItem.percent("set_cooldown_recovery")));
+        bullet(set, ModItems.ELEMENTAL_ARMOR.get(ArmorItem.Type.BOOTS).get().bonusDescription());
+    }
+
+    private static void piece(Category category, ElementalArmorItem piece) {
+        String id = "elemental_" + piece.getType().getName();
+        Entry entry = add(category, id, piece.getDescription(), Icon.of(piece)).with(row(piece)).text("armor_piece." + piece.getType().getName())
+                .with(new Heading(piece.bonusName())).with(new Text(piece.bonusDescription()))
+                .with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_protection")));
+        protection(entry, piece.getDefense(), piece.getToughness(), piece.getMaterial().getKnockbackResistance(), piece.resistance());
+        bullet(entry, Component.translatable("grimoire.ancientarcana.armor_durability", new ItemStack(piece).getMaxDamage()));
+        crafted(entry, id).with(link("armor_set"));
+    }
+
+    private static void protection(Entry entry, int defense, double toughness, double knockback, double resistance) {
+        stat(entry, "attribute.name.generic.armor", Ui.number(defense));
+        stat(entry, "attribute.name.generic.armor_toughness", Ui.number(toughness));
+        stat(entry, "attribute.name.generic.knockback_resistance", ElementalArmorItem.percent(knockback));
+        stat(entry, "attribute.name.ancientarcana.elemental_resistance", ElementalArmorItem.percent(resistance));
+    }
+
+    /** A value under the name the game itself gives to it. */
+    private static void stat(Entry entry, String name, String value) {
+        bullet(entry, Component.translatable(name).append(": " + value));
+    }
+
+    /** Marked, because many of these are longer than a line. */
+    private static void bullet(Entry entry, Component text) { entry.with(new Stat(Component.literal("• ").append(text))); }
+
     private static ItemRow row(ItemLike... items) {
         return new ItemRow(java.util.Arrays.stream(items).map(ItemStack::new).toList());
     }
@@ -251,9 +328,14 @@ final class GrimoireBook {
 
     // ------------------------------------------------------------------ lookup
 
+    /** The categories and everything inside them. */
+    private static Stream<Category> all(List<Category> categories) {
+        return categories.stream().flatMap(c -> Stream.concat(Stream.of(c), all(c.children)));
+    }
+
     @Nullable
     Category category(String id) {
-        return categories.stream().filter(c -> c.id.equals(id)).findFirst().orElse(null);
+        return all(categories).filter(c -> c.id.equals(id)).findFirst().orElse(null);
     }
 
     @Nullable
@@ -262,10 +344,10 @@ final class GrimoireBook {
     }
 
     List<Entry> entries() {
-        return categories.stream().flatMap(c -> c.entries.stream()).toList();
+        return all(categories).flatMap(c -> c.entries.stream()).toList();
     }
 
-    int unknown() { return categories.stream().mapToInt(Category::unknown).sum(); }
+    int unknown() { return all(categories).mapToInt(Category::unknown).sum(); }
 
     /** Entries with words starting like every word typed, matching titles first. Case and accents are ignored. */
     List<Entry> search(String query) {

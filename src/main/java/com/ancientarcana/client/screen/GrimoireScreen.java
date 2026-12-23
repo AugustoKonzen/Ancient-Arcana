@@ -152,7 +152,7 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void layout(Category category) {
-        ribbon(category.title(), title);
+        ribbon(category.title(), category.parent() == null ? title : category.parent().title());
         boolean index = category.id().equals(GrimoireBook.INDEX);
         if (!index) add(new BigIcon(category.icon()));
         paragraph(category.description());
@@ -160,8 +160,9 @@ public final class GrimoireScreen extends Screen {
         newPage();
         pageTitle(Component.translatable("grimoire.ancientarcana." + (index ? "results" : "entries")));
         List<Entry> entries = index ? book.search(query) : category.entries();
-        if (entries.isEmpty()) paragraph(Component.translatable("grimoire.ancientarcana.no_results"));
-        entries.forEach(entry -> add(new EntryRow(entry)));
+        if (entries.isEmpty() && category.children().isEmpty()) paragraph(Component.translatable("grimoire.ancientarcana.no_results"));
+        category.children().forEach(part -> add(new Row(part)));
+        entries.forEach(entry -> add(new Row(entry)));
         for (int i = 0; i < category.unknown(); i++) add(new UnknownRow());
     }
 
@@ -373,23 +374,35 @@ public final class GrimoireScreen extends Screen {
         @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) { icon(g, icon, x + (PAGE_W - 32) / 2, y + 2, 32); }
     }
 
-    private final class EntryRow extends Block {
-        private final Entry entry;
+    /** A line of the contents, which opens an entry or a part of the category. */
+    private final class Row extends Block {
+        private final Icon icon;
+        private final Component text;
+        private final String target;
+        private final boolean part;
 
-        EntryRow(Entry entry) {
+        Row(Entry entry) { this(entry.icon(), entry.title(), ENTRY + entry.id(), false); }
+
+        Row(Category category) { this(category.icon(), category.title(), CATEGORY + category.id(), true); }
+
+        private Row(Icon icon, Component text, String target, boolean part) {
             super(12);
-            this.entry = entry;
+            this.icon = icon;
+            this.text = text;
+            this.target = target;
+            this.part = part;
         }
 
         @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
             boolean hover = over(mouseX, mouseY, x, y, PAGE_W, height);
             if (hover) g.fill(x, y, x + PAGE_W, y + 12, 0x305B1A8C);
-            icon(g, entry.icon(), x + 2, y + 1, 10);
-            g.drawString(font, fit(entry.title(), PAGE_W - 18), x + 16, y + 2, hover ? HOVER : INK, false);
+            icon(g, icon, x + 2, y + 1, 10);
+            if (part) g.drawString(font, "»", x + PAGE_W - 8, y + 2, hover ? HOVER : FADED, false);
+            g.drawString(font, fit(text, PAGE_W - (part ? 28 : 18)), x + 16, y + 2, hover ? HOVER : INK, false);
         }
 
         @Override String click(int x, int y, double mouseX, double mouseY) {
-            return over(mouseX, mouseY, x, y, PAGE_W, height) ? ENTRY + entry.id() : null;
+            return over(mouseX, mouseY, x, y, PAGE_W, height) ? target : null;
         }
     }
 

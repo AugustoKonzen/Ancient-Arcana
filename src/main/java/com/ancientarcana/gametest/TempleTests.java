@@ -314,7 +314,8 @@ public final class TempleTests {
     public static void recipesNeverUseTheCore(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
         ItemStack core = new ItemStack(ModItems.PRIMORDIAL_CORE.get());
-        for (String id : List.of("elemental_crystal", "primordial_offering", "flamebrand", "frostfang", "gale_edge", "earthshatter", "stormcaller")) {
+        for (String id : List.of("elemental_crystal", "primordial_offering", "flamebrand", "frostfang", "gale_edge", "earthshatter", "stormcaller",
+                "elemental_helmet", "elemental_chestplate", "elemental_leggings", "elemental_boots")) {
             var recipe = recipes.byKey(AncientArcana.id(id)).orElse(null);
             check(recipe != null && recipe.getIngredients().size() == 9, "The grimoire cannot show the recipe of " + id);
             check(recipe.getResultItem(helper.getLevel().registryAccess()).is(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AncientArcana.id(id))), "Result of " + id);

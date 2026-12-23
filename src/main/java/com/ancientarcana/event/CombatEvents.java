@@ -3,9 +3,13 @@ package com.ancientarcana.event;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.effect.CurseEffect;
 import com.ancientarcana.enchantment.Decapitation;
+import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.entity.RaisedMinion;
+import com.ancientarcana.item.armor.ElementalArmorItem;
 import com.ancientarcana.magic.*;
+import com.ancientarcana.registry.ModAttributes;
 import com.ancientarcana.registry.ModEffects;
+import com.ancientarcana.registry.ModTags;
 import com.ancientarcana.spell.Spells;
 import com.ancientarcana.spell.darkness.SoulHarvestSpell;
 import com.ancientarcana.spell.light.GuardianAngelSpell;
@@ -18,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +50,14 @@ public final class CombatEvents {
     public static void applyCurse(LivingHurtEvent event) {
         MobEffectInstance curse = event.getEntity().getEffect(ModEffects.CURSE.get());
         if (curse != null) event.setAmount(event.getAmount() * CurseEffect.damageMultiplier(curse.getAmplifier()));
+    }
+
+    /** Only the type of the damage matters, never who caused it. */
+    @SubscribeEvent
+    public static void resistElements(LivingHurtEvent event) {
+        if (!event.getSource().is(ModTags.ELEMENTAL_DAMAGE)) return;
+        double resistance = ModAttributes.elementalResistance(event.getEntity());
+        if (resistance != 0) event.setAmount((float) (event.getAmount() * (1 - resistance)));
     }
 
     /** Divine Shield absorbs damage before armor, after every other modifier. */
@@ -100,6 +113,13 @@ public final class CombatEvents {
         if (magic.fallGuard <= 0) return;
         magic.fallGuard = 0;
         event.setCanceled(true);
+    }
+
+    /** Elemental Agility. */
+    @SubscribeEvent
+    public static void softenFall(LivingFallEvent event) {
+        if (!ElementalArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS)) return;
+        event.setDamageMultiplier((float) (event.getDamageMultiplier() * Math.max(0, 1 - AAConfig.armorValue("boots_fall_damage_reduction"))));
     }
 
     /** Golems and minions of the same owner leave each other alone. */

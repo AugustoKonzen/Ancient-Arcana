@@ -6,6 +6,7 @@ import com.ancientarcana.item.AncientGrimoireItem;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.item.PrimordialOfferingItem;
 import com.ancientarcana.item.AncientThomeItem;
+import com.ancientarcana.item.armor.ElementalArmorItem;
 import com.ancientarcana.item.weapon.*;
 import com.ancientarcana.spell.School;
 import com.ancientarcana.spell.Spells;
@@ -14,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -69,6 +71,9 @@ public final class ModItems {
     public static final RegistryObject<StormcallerItem> STORMCALLER = ITEMS.register("stormcaller", () -> new StormcallerItem(weapon()));
     public static final List<RegistryObject<? extends ElementalWeaponItem>> WEAPONS = List.of(FLAMEBRAND, FROSTFANG, GALE_EDGE, EARTHSHATTER, STORMCALLER);
 
+    /** Elemental Armor, from head to feet. */
+    public static final Map<ArmorItem.Type, RegistryObject<ElementalArmorItem>> ELEMENTAL_ARMOR = new EnumMap<>(ArmorItem.Type.class);
+
     /** Items without special behaviour, in the order of the creative tab. */
     private static final List<RegistryObject<? extends Item>> TEMPLE = new ArrayList<>();
 
@@ -83,6 +88,10 @@ public final class ModItems {
         TEMPLE.addAll(ESSENCES.values());
         TEMPLE.addAll(List.of(ELEMENTAL_CRYSTAL, ELEMENTAL_FRAGMENT, PRIMORDIAL_CORE, PRIMORDIAL_OFFERING));
         TEMPLE.addAll(WEAPONS);
+        for (ArmorItem.Type type : ArmorItem.Type.values()) {
+            ELEMENTAL_ARMOR.put(type, ITEMS.register("elemental_" + type.getName(), () -> new ElementalArmorItem(type, new Item.Properties().rarity(Rarity.EPIC).fireResistant())));
+        }
+        TEMPLE.addAll(ELEMENTAL_ARMOR.values());
         for (var block : List.of(ModBlocks.ARCANE_STONE, ModBlocks.ARCANE_BRICKS, ModBlocks.CRACKED_ARCANE_BRICKS, ModBlocks.ARCANE_TILES, ModBlocks.PRIMORDIAL_STONE, ModBlocks.ELEMENTAL_BRAZIER)) block(block);
         ModBlocks.RUNES.values().forEach(ModItems::block);
         ModBlocks.SEALS.values().forEach(ModItems::block);

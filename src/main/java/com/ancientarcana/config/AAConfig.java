@@ -22,6 +22,7 @@ public final class AAConfig {
     private static final Map<Spell, SpellValues> SPELLS = new HashMap<>();
     private static final Map<String, ForgeConfigSpec.DoubleValue> ENCHANTS = new LinkedHashMap<>();
     private static final Map<String, ForgeConfigSpec.DoubleValue> WEAPONS = new LinkedHashMap<>();
+    private static final Map<String, ForgeConfigSpec.DoubleValue> ARMOR = new LinkedHashMap<>();
 
     public static ForgeConfigSpec.IntValue BASE_MANA;
     public static ForgeConfigSpec.IntValue NATURAL_MANA_CAP;
@@ -91,6 +92,18 @@ public final class AAConfig {
         weapon(b, "stormcaller_cooldown_seconds", 5);
         b.pop();
 
+        b.comment("Elemental Armor. Fractions (0.05 = 5%), except leggings_max_mana. Armor points, toughness, knockback resistance and durability are fixed.").push("elemental_armor");
+        armor(b, "elemental_resistance_per_piece", 0.05);
+        armor(b, "helmet_elemental_power", 0.05);
+        armor(b, "chestplate_elemental_resistance", 0.05);
+        armor(b, "leggings_max_mana", 50);
+        armor(b, "boots_movement_speed", 0.05);
+        armor(b, "boots_fall_damage_reduction", 0.20);
+        armor(b, "set_elemental_power", 0.10);
+        armor(b, "set_mana_regen", 0.20);
+        armor(b, "set_cooldown_recovery", 0.10);
+        b.pop();
+
         b.comment("Creatures of the Elemental Temple.").push("elemental_creatures");
         CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
         BOSS_AFFINITY_SECONDS = b.comment("Seconds between changes of affinity of The Primordial.").defineInRange("primordial_affinity_seconds", 14, 1, 3600);
@@ -118,6 +131,16 @@ public final class AAConfig {
 
     private static void weapon(ForgeConfigSpec.Builder b, String name, double value) {
         WEAPONS.put(name, b.defineInRange(name, value, 0, 100000));
+    }
+
+    private static void armor(ForgeConfigSpec.Builder b, String name, double value) {
+        ARMOR.put(name, b.defineInRange(name, value, 0, 100000));
+    }
+
+    /** Safe before any world is loaded, since the attributes and tooltips of items may be asked for at any time. */
+    public static double armorValue(String name) {
+        ForgeConfigSpec.DoubleValue value = ARMOR.get(name);
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
     public static double weaponValue(String name) { return WEAPONS.get(name).get(); }

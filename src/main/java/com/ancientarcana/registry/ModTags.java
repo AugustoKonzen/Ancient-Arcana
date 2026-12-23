@@ -3,6 +3,7 @@ package com.ancientarcana.registry;
 import com.ancientarcana.AncientArcana;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 
@@ -11,6 +12,8 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, AncientArcana.id("bosses"));
     /** Interactive blocks that should not steal the click from a spell. */
     public static final TagKey<Block> CAST_THROUGH = TagKey.create(Registries.BLOCK, AncientArcana.id("cast_through"));
+    /** Damage reduced by Elemental Resistance: the five elements of the mod and their obvious vanilla counterparts. */
+    public static final TagKey<DamageType> ELEMENTAL_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("elemental"));
 
     private ModTags() {}
 }
