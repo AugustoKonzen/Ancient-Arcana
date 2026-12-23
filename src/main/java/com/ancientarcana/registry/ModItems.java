@@ -6,7 +6,9 @@ import com.ancientarcana.item.AncientGrimoireItem;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.item.PrimordialOfferingItem;
 import com.ancientarcana.item.AncientThomeItem;
+import com.ancientarcana.item.SacredOfferingItem;
 import com.ancientarcana.item.armor.ElementalArmorItem;
+import com.ancientarcana.item.armor.SeraphicArmorItem;
 import com.ancientarcana.item.weapon.*;
 import com.ancientarcana.spell.School;
 import com.ancientarcana.spell.Spells;
@@ -74,6 +76,26 @@ public final class ModItems {
     /** Elemental Armor, from head to feet. */
     public static final Map<ArmorItem.Type, RegistryObject<ElementalArmorItem>> ELEMENTAL_ARMOR = new EnumMap<>(ArmorItem.Type.class);
 
+    // --- Ruined Sanctuary
+
+    public static final RegistryObject<Item> RADIANT_ESSENCE = material("radiant_essence", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> SACRED_FEATHER = material("sacred_feather", Rarity.RARE);
+    public static final RegistryObject<Item> SANCTIFIED_FRAGMENT = material("sanctified_fragment", Rarity.RARE);
+    public static final RegistryObject<Item> RADIANT_CRYSTAL = material("radiant_crystal", Rarity.EPIC);
+    /** Proof of victory over the Fallen Archangel. It has no use yet. */
+    public static final RegistryObject<Item> RADIANT_CORE = core("radiant_core");
+    public static final RegistryObject<SacredOfferingItem> SACRED_OFFERING = ITEMS.register("sacred_offering",
+            () -> new SacredOfferingItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
+
+    public static final RegistryObject<SunbladeItem> SUNBLADE = ITEMS.register("sunblade", () -> new SunbladeItem(weapon()));
+    public static final RegistryObject<AegisOfDawnItem> AEGIS_OF_DAWN = ITEMS.register("aegis_of_dawn", () -> new AegisOfDawnItem(weapon().durability(850)));
+    public static final RegistryObject<JudgementItem> JUDGEMENT = ITEMS.register("judgement", () -> new JudgementItem(weapon()));
+    public static final RegistryObject<DawncallerItem> DAWNCALLER = ITEMS.register("dawncaller", () -> new DawncallerItem(weapon()));
+    public static final List<RegistryObject<? extends Item>> LIGHT_WEAPONS = List.of(SUNBLADE, AEGIS_OF_DAWN, JUDGEMENT, DAWNCALLER);
+
+    /** Seraphic Armor, from head to feet. */
+    public static final Map<ArmorItem.Type, RegistryObject<SeraphicArmorItem>> SERAPHIC_ARMOR = new EnumMap<>(ArmorItem.Type.class);
+
     /** Items without special behaviour, in the order of the creative tab. */
     private static final List<RegistryObject<? extends Item>> TEMPLE = new ArrayList<>();
 
@@ -81,9 +103,7 @@ public final class ModItems {
         for (Affinity a : Affinity.values()) ESSENCES.put(a, material(a.essence + "_essence", Rarity.RARE));
         ELEMENTAL_CRYSTAL = material("elemental_crystal", Rarity.EPIC);
         ELEMENTAL_FRAGMENT = material("ancient_elemental_fragment", Rarity.EPIC);
-        PRIMORDIAL_CORE = ITEMS.register("primordial_core", () -> new Item(new Item.Properties().stacksTo(16).rarity(LEGENDARY).fireResistant()) {
-            @Override public boolean isFoil(ItemStack stack) { return true; }
-        });
+        PRIMORDIAL_CORE = core("primordial_core");
         TEMPLE.add(ELEMENTAL_ESSENCE);
         TEMPLE.addAll(ESSENCES.values());
         TEMPLE.addAll(List.of(ELEMENTAL_CRYSTAL, ELEMENTAL_FRAGMENT, PRIMORDIAL_CORE, PRIMORDIAL_OFFERING));
@@ -99,6 +119,20 @@ public final class ModItems {
         egg("ancient_elemental_guardian", ModEntities.GUARDIAN, 0x3C3A4C, 0x7FD8FF);
         egg("elemental_golem", ModEntities.GOLEM, 0x4A4650, 0x8FC05A);
         egg("the_primordial", ModEntities.PRIMORDIAL, 0x201C2A, 0xFFD24A);
+
+        TEMPLE.addAll(List.of(RADIANT_ESSENCE, SACRED_FEATHER, SANCTIFIED_FRAGMENT, RADIANT_CRYSTAL, RADIANT_CORE, SACRED_OFFERING));
+        TEMPLE.addAll(LIGHT_WEAPONS);
+        for (ArmorItem.Type type : ArmorItem.Type.values()) {
+            SERAPHIC_ARMOR.put(type, ITEMS.register("seraphic_" + type.getName(), () -> new SeraphicArmorItem(type, new Item.Properties().rarity(Rarity.EPIC).fireResistant())));
+        }
+        TEMPLE.addAll(SERAPHIC_ARMOR.values());
+        for (var block : List.of(ModBlocks.SANCTIFIED_STONE, ModBlocks.SANCTIFIED_BRICKS, ModBlocks.CRACKED_SANCTIFIED_BRICKS, ModBlocks.RADIANT_RUNE, ModBlocks.SACRED_BRAZIER,
+                ModBlocks.BELL_OF_DAWN, ModBlocks.SANCTUM_GATE, ModBlocks.RADIANT_ALTAR)) block(block);
+        egg("radiant_spirit", ModEntities.RADIANT_SPIRIT, 0xFFFDF0, 0xFFD75E);
+        egg("fallen_guardian", ModEntities.FALLEN_GUARDIAN, 0xD9D6CC, 0xB88A2A);
+        egg("cathedral_sentinel", ModEntities.CATHEDRAL_SENTINEL, 0xA9A79F, 0xFFE9A8);
+        egg("lost_acolyte", ModEntities.LOST_ACOLYTE, 0x8C7B5E, 0xF0E6C8);
+        egg("fallen_archangel", ModEntities.FALLEN_ARCHANGEL, 0xFFFFFF, 0xE0A11C);
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -118,6 +152,13 @@ public final class ModItems {
 
     private static RegistryObject<Item> material(String name, Rarity rarity) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(rarity)));
+    }
+
+    /** Shines like something enchanted. */
+    private static RegistryObject<Item> core(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(16).rarity(LEGENDARY).fireResistant()) {
+            @Override public boolean isFoil(ItemStack stack) { return true; }
+        });
     }
 
     private static Item.Properties weapon() { return new Item.Properties().rarity(Rarity.EPIC).fireResistant(); }

@@ -14,6 +14,8 @@ public final class SpellContext {
     private final ServerPlayer caster;
     private final PlayerMagic magic;
     private final double power;
+    /** Power without what the armor may not add to durations. */
+    private final double lastingPower;
     private final double rangeMultiplier;
     private final double costMultiplier;
 
@@ -21,13 +23,14 @@ public final class SpellContext {
         this.spell = spell;
         this.caster = caster;
         this.magic = magic;
-        boolean glove = CastingFocus.hasGlove(caster);
+        boolean glove = CastingFocus.hasFocus(caster, spell);
         double enchant = MagicStats.powerMultiplier(caster, spell);
         double glovePower = glove ? AAConfig.GLOVE_POWER.get() : 1;
         double gloveRange = glove ? AAConfig.GLOVE_RANGE.get() : 1;
         // Wind deals no damage, so its power enchantments extend the affected distance instead.
         boolean wind = spell.element() == Element.WIND;
         this.power = wind ? glovePower : glovePower * enchant;
+        this.lastingPower = power - (wind ? 0 : glovePower * MagicStats.seraphicPower(caster, spell.school()));
         this.rangeMultiplier = wind ? gloveRange * enchant : gloveRange;
         this.costMultiplier = MagicStats.costMultiplier(caster);
     }
@@ -46,7 +49,9 @@ public final class SpellContext {
     public int ticks(String key) { return (int) Math.round(spell.param(key) * 20); }
     /** Parameter multiplied by spell power (damage, healing, ...). */
     public float powered(String key) { return (float) (spell.param(key) * power); }
-    public int poweredTicks(String key) { return (int) Math.round(spell.param(key) * 20 * power); }
+    /** The same for what heals, which a staff may improve. */
+    public float healing(String key) { return (float) (powered(key) * CastingFocus.healingMultiplier(caster, spell)); }
+    public int poweredTicks(String key) { return (int) Math.round(spell.param(key) * 20 * lastingPower); }
     /** Parameter multiplied by the range bonuses. */
     public double ranged(String key) { return spell.param(key) * rangeMultiplier; }
 }

@@ -2,6 +2,8 @@ package com.ancientarcana.client;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.model.ConstructModel;
+import com.ancientarcana.client.model.SanctuaryModel;
+import com.ancientarcana.client.model.SpiritModel;
 import com.ancientarcana.client.model.WispModel;
 import com.ancientarcana.client.particle.ArcaneParticle;
 import com.ancientarcana.client.render.*;
@@ -16,6 +18,8 @@ import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -26,6 +30,7 @@ import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -35,6 +40,8 @@ public final class ClientSetup {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping CAST = new KeyMapping("key.ancientarcana.cast", KeyConflictContext.IN_GAME,
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, CATEGORY);
+    public static final KeyMapping ABILITY = new KeyMapping("key.ancientarcana.ability", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
     private ClientSetup() {}
 
@@ -42,6 +49,13 @@ public final class ClientSetup {
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(SPELL_MENU);
         event.register(CAST);
+        event.register(ABILITY);
+    }
+
+    @SubscribeEvent
+    public static void properties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.AEGIS_OF_DAWN.get(), ResourceLocation.withDefaultNamespace("blocking"),
+                (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0));
     }
 
     @SubscribeEvent
@@ -75,6 +89,12 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.GUARDIAN.get(), c -> new ConstructRenderer<>(c, ConstructModel.GUARDIAN, 1, 0.5f));
         event.registerEntityRenderer(ModEntities.GOLEM.get(), c -> new ConstructRenderer<>(c, ConstructModel.GOLEM, 1.1f, 0.9f));
         event.registerEntityRenderer(ModEntities.PRIMORDIAL.get(), c -> new ConstructRenderer<>(c, ConstructModel.PRIMORDIAL, 1.6f, 1.4f));
+        event.registerEntityRenderer(ModEntities.LIGHT_BOLT.get(), LightBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.RADIANT_SPIRIT.get(), SpiritRenderer::new);
+        event.registerEntityRenderer(ModEntities.FALLEN_GUARDIAN.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.GUARDIAN, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.CATHEDRAL_SENTINEL.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.SENTINEL, 1.05f, 0.8f));
+        event.registerEntityRenderer(ModEntities.LOST_ACOLYTE.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.ACOLYTE, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.FALLEN_ARCHANGEL.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.ARCHANGEL, 1.35f, 0.8f));
         event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
     }
 
@@ -84,6 +104,11 @@ public final class ClientSetup {
         event.registerLayerDefinition(ConstructModel.GUARDIAN, ConstructModel::guardian);
         event.registerLayerDefinition(ConstructModel.GOLEM, ConstructModel::golem);
         event.registerLayerDefinition(ConstructModel.PRIMORDIAL, ConstructModel::primordial);
+        event.registerLayerDefinition(SpiritModel.LAYER, SpiritModel::create);
+        event.registerLayerDefinition(SanctuaryModel.GUARDIAN, SanctuaryModel::guardian);
+        event.registerLayerDefinition(SanctuaryModel.SENTINEL, SanctuaryModel::sentinel);
+        event.registerLayerDefinition(SanctuaryModel.ACOLYTE, SanctuaryModel::acolyte);
+        event.registerLayerDefinition(SanctuaryModel.ARCHANGEL, SanctuaryModel::archangel);
     }
 
     @SubscribeEvent

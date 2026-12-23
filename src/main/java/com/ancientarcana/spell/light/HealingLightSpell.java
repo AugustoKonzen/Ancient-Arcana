@@ -26,7 +26,7 @@ public final class HealingLightSpell extends Spell {
                 e -> e.getMobType() != MobType.UNDEAD && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand));
         if (target == null) target = ctx.caster();
         else SpellFx.line(ctx.level(), ParticleTypes.END_ROD, ctx.eye().add(0, -0.3, 0), target.getBoundingBox().getCenter(), 0.5);
-        target.heal(ctx.powered("healing"));
+        target.heal(ctx.healing("healing"));
         SpellFx.around(ctx.level(), ParticleTypes.HEART, target, 6, 0);
         SpellFx.around(ctx.level(), ParticleTypes.END_ROD, target, 15, 0.03);
         SpellFx.sound(ctx.level(), target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.3f);

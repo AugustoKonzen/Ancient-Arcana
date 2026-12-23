@@ -2,8 +2,13 @@ package com.ancientarcana.registry;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.block.BrazierBlock;
+import com.ancientarcana.block.BellOfDawnBlock;
 import com.ancientarcana.block.PrimordialAltarBlock;
+import com.ancientarcana.block.RadiantAltarBlock;
+import com.ancientarcana.block.RadiantRuneBlock;
 import com.ancientarcana.block.RuneBlock;
+import com.ancientarcana.block.SacredBrazierBlock;
+import com.ancientarcana.block.SanctuaryBlockEntity;
 import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.block.ScriptoriumBlockEntity;
 import com.ancientarcana.block.SealBlock;
@@ -58,6 +63,25 @@ public final class ModBlocks {
         }
     }
 
+    // --- Ruined Sanctuary
+
+    public static final RegistryObject<Block> SANCTIFIED_STONE = sanctified("sanctified_stone");
+    public static final RegistryObject<Block> SANCTIFIED_BRICKS = sanctified("sanctified_stone_bricks");
+    public static final RegistryObject<Block> CRACKED_SANCTIFIED_BRICKS = sanctified("cracked_sanctified_stone_bricks");
+    public static final RegistryObject<RadiantRuneBlock> RADIANT_RUNE = BLOCKS.register("radiant_rune", () -> new RadiantRuneBlock(light().strength(2, 6).lightLevel(state -> 10)));
+    public static final RegistryObject<SacredBrazierBlock> SACRED_BRAZIER = BLOCKS.register("sacred_brazier",
+            () -> new SacredBrazierBlock(light().strength(2.5f, 6).sound(SoundType.LANTERN).noOcclusion().lightLevel(state -> 12)));
+    public static final RegistryObject<BellOfDawnBlock> BELL_OF_DAWN = BLOCKS.register("bell_of_dawn",
+            () -> new BellOfDawnBlock(light().strength(5, 1200).sound(SoundType.ANVIL).noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> 8)));
+    public static final RegistryObject<Block> SANCTUM_GATE = BLOCKS.register("sanctum_gate", () -> new Block(light().strength(4, 9).pushReaction(PushReaction.BLOCK)));
+    /** Can be mined with anything, and is never lost that way. */
+    public static final RegistryObject<RadiantAltarBlock> RADIANT_ALTAR = BLOCKS.register("radiant_altar",
+            () -> new RadiantAltarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).sound(SoundType.STONE).strength(5, 3600000).noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> 12)));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<SanctuaryBlockEntity>> SANCTUARY_ENTITY = BLOCK_ENTITIES.register("sanctuary",
+            () -> BlockEntityType.Builder.of(SanctuaryBlockEntity::new, BELL_OF_DAWN.get(), RADIANT_ALTAR.get()).build(null));
+
     private ModBlocks() {}
 
     private static BlockBehaviour.Properties stone() {
@@ -65,4 +89,10 @@ public final class ModBlocks {
     }
 
     private static RegistryObject<Block> arcane(String name) { return BLOCKS.register(name, () -> new Block(stone().strength(2, 6))); }
+
+    private static BlockBehaviour.Properties light() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static RegistryObject<Block> sanctified(String name) { return BLOCKS.register(name, () -> new Block(light().strength(2, 6))); }
 }

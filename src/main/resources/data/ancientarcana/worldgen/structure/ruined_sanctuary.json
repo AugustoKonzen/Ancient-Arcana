@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:ruined_sanctuary",
+  "biomes": "#ancientarcana:has_structure/ruined_sanctuary",
+  "spawn_overrides": {
+    "monster": { "bounding_box": "piece", "spawns": [
+      { "type": "ancientarcana:radiant_spirit", "weight": 10, "minCount": 1, "maxCount": 2 },
+      { "type": "ancientarcana:fallen_guardian", "weight": 10, "minCount": 1, "maxCount": 2 },
+      { "type": "ancientarcana:lost_acolyte", "weight": 12, "minCount": 1, "maxCount": 3 },
+      { "type": "ancientarcana:cathedral_sentinel", "weight": 4, "minCount": 1, "maxCount": 1 }
+    ] },
+    "ambient": { "bounding_box": "piece", "spawns": [] }
+  },
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_box"
+}

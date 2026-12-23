@@ -62,7 +62,7 @@ public final class TempleTests {
     // ------------------------------------------------------------------ structure
 
     /** Everywhere a player without magic, tools or blocks can get by walking, falling, climbing and plain jumps. */
-    private static Set<BlockPos> explore(ServerLevel level, List<BoundingBox> parts, BlockPos start) {
+    static Set<BlockPos> explore(ServerLevel level, List<BoundingBox> parts, BlockPos start) {
         Set<BlockPos> seen = new HashSet<>();
         Deque<BlockPos> open = new ArrayDeque<>();
         open.add(start);
@@ -98,14 +98,14 @@ public final class TempleTests {
         return seen;
     }
 
-    private static boolean free(ServerLevel level, BlockPos pos) {
+    static boolean free(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.is(Blocks.LADDER) || state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
     }
 
-    private static boolean grounded(ServerLevel level, BlockPos pos) { return !free(level, pos.below()) || level.getBlockState(pos).is(Blocks.LADDER) || level.getBlockState(pos.below()).is(Blocks.LADDER); }
+    static boolean grounded(ServerLevel level, BlockPos pos) { return !free(level, pos.below()) || level.getBlockState(pos).is(Blocks.LADDER) || level.getBlockState(pos.below()).is(Blocks.LADDER); }
 
-    private static boolean near(Set<BlockPos> reached, BlockPos target) {
+    static boolean near(Set<BlockPos> reached, BlockPos target) {
         return BlockPos.betweenClosedStream(target.offset(-2, -2, -2), target.offset(2, 1, 2)).anyMatch(reached::contains);
     }
 
@@ -232,7 +232,7 @@ public final class TempleTests {
         helper.succeed();
     }
 
-    private static final class SectionDistance {
+    static final class SectionDistance {
         static int of(int block, int chunk) { return (block >> 4) - chunk; }
     }
 
@@ -269,12 +269,12 @@ public final class TempleTests {
 
     // ------------------------------------------------------------------ loot and recipes
 
-    private static List<ItemStack> roll(ServerLevel level, String table, long seed) {
+    static List<ItemStack> roll(ServerLevel level, String table, long seed) {
         var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         return level.getServer().getLootData().getLootTable(AncientArcana.id(table)).getRandomItems(params, seed);
     }
 
-    private static void chance(ServerLevel level, String table, Item item, double expected, int min, int max) {
+    static void chance(ServerLevel level, String table, Item item, double expected, int min, int max) {
         RandomSource seeds = RandomSource.create(table.hashCode());
         int rolls = 3000, found = 0;
         for (int i = 0; i < rolls; i++) {
@@ -339,14 +339,14 @@ public final class TempleTests {
         return mob;
     }
 
-    private static void wield(ServerPlayer player, Item item) {
+    static void wield(ServerPlayer player, Item item) {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
         player.getCooldowns().removeCooldown(item);
         rest(player);
     }
 
     /** Lets the attack recharge. */
-    private static void rest(ServerPlayer player) { for (int i = 0; i < 40; i++) player.doTick(); }
+    static void rest(ServerPlayer player) { for (int i = 0; i < 40; i++) player.doTick(); }
 
     @GameTest(template = ARENA)
     public static void flamebrandAndFrostfang(GameTestHelper helper) {

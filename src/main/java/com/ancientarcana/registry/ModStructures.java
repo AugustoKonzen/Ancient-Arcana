@@ -5,6 +5,8 @@ import com.ancientarcana.worldgen.AncientMageTowerPiece;
 import com.ancientarcana.worldgen.AncientMageTowerStructure;
 import com.ancientarcana.worldgen.ElementalTemplePiece;
 import com.ancientarcana.worldgen.ElementalTempleStructure;
+import com.ancientarcana.worldgen.SanctuaryPiece;
+import com.ancientarcana.worldgen.SanctuaryStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -24,6 +26,11 @@ public final class ModStructures {
             TYPES.register("elemental_temple", () -> () -> ElementalTempleStructure.CODEC);
     public static final RegistryObject<StructurePieceType> TEMPLE_PIECE =
             PIECES.register("elemental_temple", () -> (StructurePieceType.ContextlessType) ElementalTemplePiece::new);
+
+    public static final RegistryObject<StructureType<SanctuaryStructure>> RUINED_SANCTUARY =
+            TYPES.register("ruined_sanctuary", () -> () -> SanctuaryStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> SANCTUARY_PIECE =
+            PIECES.register("ruined_sanctuary", () -> (StructurePieceType.ContextlessType) SanctuaryPiece::new);
 
     private ModStructures() {}
 }

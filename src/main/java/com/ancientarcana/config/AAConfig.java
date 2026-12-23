@@ -35,6 +35,10 @@ public final class AAConfig {
     public static ForgeConfigSpec.BooleanValue CATALYST_EACH_CAST;
     public static ForgeConfigSpec.DoubleValue CREATURE_POWER;
     public static ForgeConfigSpec.IntValue BOSS_AFFINITY_SECONDS;
+    public static ForgeConfigSpec.DoubleValue LIGHT_CREATURE_POWER;
+    public static ForgeConfigSpec.DoubleValue ARCHANGEL_POWER;
+    public static ForgeConfigSpec.DoubleValue SANCTUARY_DENSITY;
+    public static ForgeConfigSpec.IntValue SANCTUARY_SPAWN_LIMIT;
 
     private static ForgeConfigSpec SPEC;
 
@@ -90,6 +94,29 @@ public final class AAConfig {
         weapon(b, "stormcaller_thrust_damage", 9);
         weapon(b, "stormcaller_thrust_range", 9);
         weapon(b, "stormcaller_cooldown_seconds", 5);
+        b.comment("Light weapons.").push("light");
+        weapon(b, "sunblade_undead_bonus", 0.25);
+        ability(b, "solar_nova", 100, 12);
+        weapon(b, "solar_nova_radius", 5);
+        weapon(b, "solar_nova_damage", 14);
+        weapon(b, "solar_nova_healing", 6);
+        weapon(b, "aegis_stored_fraction", 0.25);
+        weapon(b, "aegis_max_energy", 30);
+        ability(b, "radiant_release", 60, 10);
+        weapon(b, "radiant_release_min_energy", 5);
+        weapon(b, "radiant_release_range", 6);
+        weapon(b, "judgement_mark_seconds", 5);
+        ability(b, "heavenly_verdict", 150, 15);
+        weapon(b, "heavenly_verdict_range", 16);
+        weapon(b, "heavenly_verdict_radius", 3);
+        weapon(b, "heavenly_verdict_damage", 30);
+        weapon(b, "dawncaller_healing_bonus", 0.15);
+        ability(b, "sanctuary", 180, 30);
+        weapon(b, "sanctuary_radius", 5);
+        weapon(b, "sanctuary_seconds", 8);
+        weapon(b, "sanctuary_healing", 2);
+        weapon(b, "sanctuary_damage_reduction", 0.10);
+        b.pop();
         b.pop();
 
         b.comment("Elemental Armor. Fractions (0.05 = 5%), except leggings_max_mana. Armor points, toughness, knockback resistance and durability are fixed.").push("elemental_armor");
@@ -104,9 +131,28 @@ public final class AAConfig {
         armor(b, "set_cooldown_recovery", 0.10);
         b.pop();
 
+        b.comment("Seraphic Armor. The same rules as the Elemental Armor, for Light.").push("seraphic_armor");
+        armor(b, "seraphic_light_resistance_per_piece", 0.05);
+        armor(b, "seraphic_helmet_light_power", 0.05);
+        armor(b, "seraphic_chestplate_light_resistance", 0.05);
+        armor(b, "seraphic_leggings_max_mana", 50);
+        armor(b, "seraphic_boots_movement_speed", 0.05);
+        armor(b, "seraphic_boots_fall_damage_reduction", 0.20);
+        armor(b, "seraphic_set_light_power", 0.10);
+        armor(b, "seraphic_set_mana_regen", 0.20);
+        armor(b, "seraphic_set_cooldown_recovery", 0.10);
+        b.pop();
+
         b.comment("Creatures of the Elemental Temple.").push("elemental_creatures");
         CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
         BOSS_AFFINITY_SECONDS = b.comment("Seconds between changes of affinity of The Primordial.").defineInRange("primordial_affinity_seconds", 14, 1, 3600);
+        b.pop();
+
+        b.comment("Creatures of the Ruined Sanctuary.").push("light_creatures");
+        LIGHT_CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
+        ARCHANGEL_POWER = b.comment("Multiplies every attack of the Fallen Archangel.").defineInRange("fallen_archangel_attack_multiplier", 1.0, 0, 100);
+        SANCTUARY_DENSITY = b.comment("First inhabitants of a newly generated sanctuary: 0.5 is half of them, 2 is twice as many. Fractions are chances.").defineInRange("initial_density", 1.0, 0, 5);
+        SANCTUARY_SPAWN_LIMIT = b.comment("No more of them appear where this many are already within 24 blocks.").defineInRange("natural_spawn_limit", 6, 0, 100);
         b.pop();
 
         b.push("spells");
@@ -133,6 +179,12 @@ public final class AAConfig {
         WEAPONS.put(name, b.defineInRange(name, value, 0, 100000));
     }
 
+    /** Active ability of a weapon. */
+    private static void ability(ForgeConfigSpec.Builder b, String name, double mana, double cooldown) {
+        weapon(b, name + "_mana", mana);
+        weapon(b, name + "_cooldown_seconds", cooldown);
+    }
+
     private static void armor(ForgeConfigSpec.Builder b, String name, double value) {
         ARMOR.put(name, b.defineInRange(name, value, 0, 100000));
     }
@@ -145,10 +197,15 @@ public final class AAConfig {
 
     public static double weaponValue(String name) { return WEAPONS.get(name).get(); }
 
+    /** Safe before any world is loaded, like {@link #armorValue}. */
+    public static double weaponOrDefault(String name) {
+        ForgeConfigSpec.DoubleValue value = WEAPONS.get(name);
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
     /** The same number as text. Item tooltips may be asked for before any world, and so any config, is loaded. */
     public static String weapon(String name) {
-        ForgeConfigSpec.DoubleValue value = WEAPONS.get(name);
-        double number = SPEC.isLoaded() ? value.get() : value.getDefault();
+        double number = weaponOrDefault(name);
         return number == Math.rint(number) ? Long.toString((long) number) : Double.toString(number);
     }
 

@@ -1,0 +1,53 @@
+{
+  "gui_light": "front",
+  "textures": { "front": "ancientarcana:item/aegis_of_dawn", "edge": "ancientarcana:item/aegis_of_dawn_edge", "particle": "#edge" },
+  "elements": [
+    { "from": [-6, -11, 1], "to": [6, 11, 2], "faces": { "south": { "uv": [0, 0, 12, 16], "texture": "#front" }, "north": { "uv": [0, 0, 16, 16], "texture": "#edge" }, "west": { "uv": [0, 0, 1, 16], "texture": "#edge" }, "east": { "uv": [0, 0, 1, 16], "texture": "#edge" }, "up": { "uv": [0, 0, 16, 1], "texture": "#edge" }, "down": { "uv": [0, 0, 16, 1], "texture": "#edge" } } },
+    { "from": [-1, -3, -5], "to": [1, 3, 1], "faces": { "south": { "uv": [0, 0, 2, 6], "texture": "#edge" }, "north": { "uv": [0, 0, 2, 6], "texture": "#edge" }, "west": { "uv": [0, 0, 6, 6], "texture": "#edge" }, "east": { "uv": [0, 0, 6, 6], "texture": "#edge" }, "up": { "uv": [0, 0, 2, 6], "texture": "#edge" }, "down": { "uv": [0, 0, 2, 6], "texture": "#edge" } } }
+  ],
+  "display": {
+        "thirdperson_righthand": {
+            "rotation": [ 0, 90, 0 ],
+            "translation": [ 10, 6, -4 ],
+            "scale": [ 1, 1, 1 ]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [ 0, 90, 0 ],
+            "translation": [ 10, 6, 12 ],
+            "scale": [ 1, 1, 1 ]
+        },
+        "firstperson_righthand": {
+            "rotation": [ 0, 180, 5 ],
+            "translation": [ -10, 2, -10 ],
+            "scale": [ 1.25, 1.25, 1.25 ]
+        },
+        "firstperson_lefthand": {
+            "rotation": [ 0, 180, 5 ],
+            "translation": [ 10, 0, -10 ],
+            "scale": [ 1.25, 1.25, 1.25 ]
+        },
+        "gui": {
+            "rotation": [ 15, -25, -5 ],
+            "translation": [ 2, 3, 0 ],
+            "scale": [ 0.65, 0.65, 0.65 ]
+        },
+        "fixed": {
+            "rotation": [ 0, 180, 0 ],
+            "translation": [ -4.5, 4.5, -5],
+            "scale":[ 0.55, 0.55, 0.55]
+        },
+        "ground": {
+            "rotation": [ 0, 0, 0 ],
+            "translation": [ 2, 4, 2],
+            "scale":[ 0.25, 0.25, 0.25]
+        }
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "blocking": 1
+            },
+            "model": "ancientarcana:item/aegis_of_dawn_blocking"
+        }
+    ]
+}

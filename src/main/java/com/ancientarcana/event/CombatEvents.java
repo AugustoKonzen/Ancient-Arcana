@@ -1,11 +1,15 @@
 package com.ancientarcana.event;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.effect.CorruptionEffect;
 import com.ancientarcana.effect.CurseEffect;
 import com.ancientarcana.enchantment.Decapitation;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.entity.RaisedMinion;
 import com.ancientarcana.item.armor.ElementalArmorItem;
+import com.ancientarcana.item.armor.SeraphicArmorItem;
+import com.ancientarcana.item.weapon.AegisOfDawnItem;
+import com.ancientarcana.item.weapon.SunbladeItem;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.ModAttributes;
 import com.ancientarcana.registry.ModEffects;
@@ -17,9 +21,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
@@ -55,9 +61,39 @@ public final class CombatEvents {
     /** Only the type of the damage matters, never who caused it. */
     @SubscribeEvent
     public static void resistElements(LivingHurtEvent event) {
-        if (!event.getSource().is(ModTags.ELEMENTAL_DAMAGE)) return;
-        double resistance = ModAttributes.elementalResistance(event.getEntity());
+        double resistance = 0;
+        if (event.getSource().is(ModTags.ELEMENTAL_DAMAGE)) resistance = ModAttributes.elementalResistance(event.getEntity());
+        else if (event.getSource().is(ModTags.LIGHT_DAMAGE)) resistance = ModAttributes.lightResistance(event.getEntity());
         if (resistance != 0) event.setAmount((float) (event.getAmount() * (1 - resistance)));
+    }
+
+    /** The Sunblade, only for the blows given with it. */
+    @SubscribeEvent
+    public static void smiteUndead(LivingHurtEvent event) {
+        DamageSource source = event.getSource();
+        if (event.getEntity().getMobType() != MobType.UNDEAD || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK))) return;
+        if (!(source.getDirectEntity() instanceof LivingEntity attacker) || !(attacker.getMainHandItem().getItem() instanceof SunbladeItem)) return;
+        event.setAmount((float) (event.getAmount() * (1 + AAConfig.weaponValue("sunblade_undead_bonus"))));
+    }
+
+    /** Area of the Dawncaller. */
+    @SubscribeEvent
+    public static void shelter(LivingHurtEvent event) {
+        if (!event.getEntity().hasEffect(ModEffects.SANCTUARY.get()) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        event.setAmount((float) (event.getAmount() * (1 - AAConfig.weaponValue("sanctuary_damage_reduction"))));
+    }
+
+    @SubscribeEvent
+    public static void corruptHealing(LivingHealEvent event) {
+        MobEffectInstance corruption = event.getEntity().getEffect(ModEffects.CORRUPTION.get());
+        if (corruption != null) event.setAmount(event.getAmount() * CorruptionEffect.healingMultiplier(corruption.getAmplifier()));
+    }
+
+    /** Last, when nobody else can change how much was blocked. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void storeEnergy(ShieldBlockEvent event) {
+        ItemStack shield = event.getEntity().getUseItem();
+        if (!event.getEntity().level().isClientSide && shield.getItem() instanceof AegisOfDawnItem) AegisOfDawnItem.store(shield, event.getBlockedDamage());
     }
 
     /** Divine Shield absorbs damage before armor, after every other modifier. */
@@ -115,11 +151,13 @@ public final class CombatEvents {
         event.setCanceled(true);
     }
 
-    /** Elemental Agility. */
+    /** Elemental Agility and its counterpart. */
     @SubscribeEvent
     public static void softenFall(LivingFallEvent event) {
-        if (!ElementalArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS)) return;
-        event.setDamageMultiplier((float) (event.getDamageMultiplier() * Math.max(0, 1 - AAConfig.armorValue("boots_fall_damage_reduction"))));
+        String bonus = ElementalArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "boots_fall_damage_reduction"
+                : SeraphicArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "seraphic_boots_fall_damage_reduction" : null;
+        if (bonus == null) return;
+        event.setDamageMultiplier((float) (event.getDamageMultiplier() * Math.max(0, 1 - AAConfig.armorValue(bonus))));
     }
 
     /** Golems and minions of the same owner leave each other alone. */

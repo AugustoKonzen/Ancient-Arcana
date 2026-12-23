@@ -19,5 +19,9 @@ public final class ModEffects {
 
     public static final RegistryObject<MobEffect> CHICKEN = EFFECTS.register("chicken", () -> new SpellEffect(MobEffectCategory.NEUTRAL, 0xF4F0E6));
 
+    public static final RegistryObject<MobEffect> CORRUPTION = EFFECTS.register("corruption", CorruptionEffect::new);
+    /** Given moment by moment by the area of the Dawncaller, so that it ends when leaving. */
+    public static final RegistryObject<MobEffect> SANCTUARY = EFFECTS.register("sanctuary", () -> new SpellEffect(MobEffectCategory.BENEFICIAL, 0xFFE9A8));
+
     private ModEffects() {}
 }

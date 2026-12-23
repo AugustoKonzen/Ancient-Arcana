@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_leggings" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:sacred_feather" }
+  ],
+  "result": { "item": "ancientarcana:seraphic_leggings" }
+}

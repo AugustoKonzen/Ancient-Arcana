@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_all", "textures": { "all": "ancientarcana:block/cracked_sanctified_stone_bricks" } }

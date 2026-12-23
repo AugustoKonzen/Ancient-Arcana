@@ -14,6 +14,8 @@ public final class ModTags {
     public static final TagKey<Block> CAST_THROUGH = TagKey.create(Registries.BLOCK, AncientArcana.id("cast_through"));
     /** Damage reduced by Elemental Resistance: the five elements of the mod and their obvious vanilla counterparts. */
     public static final TagKey<DamageType> ELEMENTAL_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("elemental"));
+    /** Damage reduced by Light Resistance. */
+    public static final TagKey<DamageType> LIGHT_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("light"));
 
     private ModTags() {}
 }

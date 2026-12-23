@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/primordial_altar", "textures": { "base": "ancientarcana:block/sanctified_stone", "side": "ancientarcana:block/radiant_altar_side", "top": "ancientarcana:block/radiant_altar_top", "glow_side": "ancientarcana:block/radiant_altar_runes", "glow_top": "ancientarcana:block/radiant_altar_star" } }

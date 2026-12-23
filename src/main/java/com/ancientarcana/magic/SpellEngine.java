@@ -79,7 +79,7 @@ public final class SpellEngine {
     }
 
     /** Pays mana; only mana really consumed counts as practice. */
-    private static void spend(ServerPlayer player, PlayerMagic magic, double cost) {
+    public static void spend(ServerPlayer player, PlayerMagic magic, double cost) {
         if (player.getAbilities().instabuild) return;
         double paid = Math.min(cost, magic.mana());
         magic.setMana(magic.mana() - paid);

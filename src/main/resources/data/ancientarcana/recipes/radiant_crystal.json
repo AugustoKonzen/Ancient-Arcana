@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "minecraft:amethyst_shard" }
+  ],
+  "result": { "item": "ancientarcana:radiant_crystal" }
+}

@@ -24,16 +24,26 @@ public final class ModAttributes {
     public static final RegistryObject<Attribute> ELEMENTAL_RESISTANCE = ATTRIBUTES.register("elemental_resistance",
             () -> new RangedAttribute("attribute.name.ancientarcana.elemental_resistance", 1, 0, 1.8).setSyncable(true));
 
+    /** The same, against the damage types tagged as light. */
+    public static final RegistryObject<Attribute> LIGHT_RESISTANCE = ATTRIBUTES.register("light_resistance",
+            () -> new RangedAttribute("attribute.name.ancientarcana.light_resistance", 1, 0, 1.8).setSyncable(true));
+
     private ModAttributes() {}
 
     /** Fraction of elemental damage that is ignored; negative for the vulnerable. */
-    public static double elementalResistance(LivingEntity entity) {
-        AttributeInstance attribute = entity.getAttribute(ELEMENTAL_RESISTANCE.get());
+    public static double elementalResistance(LivingEntity entity) { return resistance(entity, ELEMENTAL_RESISTANCE.get()); }
+    public static double lightResistance(LivingEntity entity) { return resistance(entity, LIGHT_RESISTANCE.get()); }
+
+    private static double resistance(LivingEntity entity, Attribute type) {
+        AttributeInstance attribute = entity.getAttribute(type);
         return attribute == null ? 0 : attribute.getValue() - 1;
     }
 
     @SubscribeEvent
     public static void attach(EntityAttributeModificationEvent event) {
-        event.getTypes().forEach(type -> event.add(type, ELEMENTAL_RESISTANCE.get()));
+        event.getTypes().forEach(type -> {
+            event.add(type, ELEMENTAL_RESISTANCE.get());
+            event.add(type, LIGHT_RESISTANCE.get());
+        });
     }
 }

@@ -16,9 +16,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 
-/** Temporary decoration of a spell (stone spike, ice block, summoning circle). It has no gameplay effect. */
+/** Temporary decoration of a spell (stone spike, ice block, summoning circle, column of light). It has no gameplay effect. */
 public final class SpellVisual extends Entity {
-    public enum Kind { SPIKE, ICE, CIRCLE }
+    public enum Kind { SPIKE, ICE, CIRCLE, HALO, PILLAR }
 
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
@@ -55,6 +55,16 @@ public final class SpellVisual extends Entity {
 
     public static SpellVisual circle(Level level, Vec3 pos, int lifetime) {
         return create(level, pos, Kind.CIRCLE, lifetime, 1.8f, 0.05f);
+    }
+
+    /** Golden, of any size: marks the ground where light is about to fall. */
+    public static SpellVisual circle(Level level, Vec3 pos, int lifetime, float width) {
+        return create(level, pos, Kind.HALO, lifetime, width, 0.05f);
+    }
+
+    /** Column of light. */
+    public static SpellVisual pillar(Level level, Vec3 pos, int lifetime, float width) {
+        return create(level, pos, Kind.PILLAR, lifetime, width, 12);
     }
 
     public Kind kind() { return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)]; }

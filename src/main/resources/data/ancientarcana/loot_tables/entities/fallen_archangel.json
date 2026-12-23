@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:radiant_core" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:radiant_essence", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 8, "max": 16 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:sacred_feather", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 3, "max": 6 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:sanctified_fragment", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:radiant_crystal" } ] }
+  ]
+}

@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=false": { "model": "ancientarcana:block/radiant_rune" },
+  "lit=true": { "model": "ancientarcana:block/radiant_rune_lit" }
+} }

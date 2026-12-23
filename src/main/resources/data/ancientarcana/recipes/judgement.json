@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_ingot" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "minecraft:gold_block" },
+    { "item": "minecraft:gold_block" },
+    { "item": "minecraft:stick" }
+  ],
+  "result": { "item": "ancientarcana:judgement" }
+}

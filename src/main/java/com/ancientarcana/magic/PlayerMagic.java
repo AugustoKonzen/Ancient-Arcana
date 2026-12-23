@@ -101,11 +101,15 @@ public final class PlayerMagic {
     @Nullable public Spell selected() { return Spells.get(selected); }
     public void select(@Nullable Spell spell) { selected = spell == null ? null : spell.id(); }
 
-    public int cooldown(Spell spell) { return cooldowns.getOrDefault(spell.id(), 0); }
+    public int cooldown(Spell spell) { return cooldown(spell.id()); }
+    /** Also of the abilities of weapons, which have identifiers of their own. */
+    public int cooldown(ResourceLocation id) { return cooldowns.getOrDefault(id, 0); }
 
-    public void setCooldown(Spell spell, int ticks) {
-        if (ticks > 0) cooldowns.put(spell.id(), ticks);
-        else cooldowns.remove(spell.id());
+    public void setCooldown(Spell spell, int ticks) { setCooldown(spell.id(), ticks); }
+
+    public void setCooldown(ResourceLocation id, int ticks) {
+        if (ticks > 0) cooldowns.put(id, ticks);
+        else cooldowns.remove(id);
     }
 
     public void tickCooldowns() {

@@ -32,6 +32,7 @@ public final class AncientArcana {
         ModParticles.PARTICLES.register(modBus);
         ModStructures.TYPES.register(modBus);
         ModStructures.PIECES.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
         Network.register();
     }
 

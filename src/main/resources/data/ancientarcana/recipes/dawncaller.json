@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:stick" },
+    { "item": "minecraft:stick" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "minecraft:gold_ingot" }
+  ],
+  "result": { "item": "ancientarcana:dawncaller" }
+}

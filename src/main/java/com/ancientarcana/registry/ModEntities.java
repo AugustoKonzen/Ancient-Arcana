@@ -5,6 +5,7 @@ import com.ancientarcana.elemental.Affinity;
 import com.ancientarcana.entity.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Creeper;
@@ -41,9 +42,18 @@ public final class ModEntities {
 
     public static final RegistryObject<EntityType<ElementalBolt>> ELEMENTAL_BOLT = projectile("elemental_bolt", ElementalBolt::new);
     public static final Map<Affinity, RegistryObject<EntityType<ElementalWisp>>> WISPS = new EnumMap<>(Affinity.class);
-    public static final RegistryObject<EntityType<AncientElementalGuardian>> GUARDIAN = construct("ancient_elemental_guardian", AncientElementalGuardian::new, 0.8f, 2.15f);
-    public static final RegistryObject<EntityType<ElementalGolem>> GOLEM = construct("elemental_golem", ElementalGolem::new, 1.5f, 2.7f);
-    public static final RegistryObject<EntityType<ThePrimordial>> PRIMORDIAL = construct("the_primordial", ThePrimordial::new, 2.3f, 4.2f);
+    public static final RegistryObject<EntityType<AncientElementalGuardian>> GUARDIAN = monster("ancient_elemental_guardian", AncientElementalGuardian::new, 0.8f, 2.15f);
+    public static final RegistryObject<EntityType<ElementalGolem>> GOLEM = monster("elemental_golem", ElementalGolem::new, 1.5f, 2.7f);
+    public static final RegistryObject<EntityType<ThePrimordial>> PRIMORDIAL = monster("the_primordial", ThePrimordial::new, 2.3f, 4.2f);
+
+    // --- Ruined Sanctuary
+
+    public static final RegistryObject<EntityType<LightBolt>> LIGHT_BOLT = projectile("light_bolt", LightBolt::new);
+    public static final RegistryObject<EntityType<RadiantSpirit>> RADIANT_SPIRIT = monster("radiant_spirit", RadiantSpirit::new, 0.6f, 0.8f);
+    public static final RegistryObject<EntityType<FallenGuardian>> FALLEN_GUARDIAN = monster("fallen_guardian", FallenGuardian::new, 0.7f, 2);
+    public static final RegistryObject<EntityType<CathedralSentinel>> CATHEDRAL_SENTINEL = monster("cathedral_sentinel", CathedralSentinel::new, 1.2f, 2.7f);
+    public static final RegistryObject<EntityType<LostAcolyte>> LOST_ACOLYTE = monster("lost_acolyte", LostAcolyte::new, 0.6f, 1.95f);
+    public static final RegistryObject<EntityType<FallenArchangel>> FALLEN_ARCHANGEL = monster("fallen_archangel", FallenArchangel::new, 1.1f, 3.1f);
 
     static {
         for (Affinity a : Affinity.values()) {
@@ -56,7 +66,7 @@ public final class ModEntities {
 
     private ModEntities() {}
 
-    private static <T extends ElementalConstruct> RegistryObject<EntityType<T>> construct(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+    private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory, float width, float height) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(10).build(name));
     }
 
@@ -74,5 +84,10 @@ public final class ModEntities {
         event.put(GUARDIAN.get(), AncientElementalGuardian.createAttributes().build());
         event.put(GOLEM.get(), ElementalGolem.createAttributes().build());
         event.put(PRIMORDIAL.get(), ThePrimordial.createAttributes().build());
+        event.put(RADIANT_SPIRIT.get(), RadiantSpirit.createAttributes().build());
+        event.put(FALLEN_GUARDIAN.get(), FallenGuardian.createAttributes().build());
+        event.put(CATHEDRAL_SENTINEL.get(), CathedralSentinel.createAttributes().build());
+        event.put(LOST_ACOLYTE.get(), LostAcolyte.createAttributes().build());
+        event.put(FALLEN_ARCHANGEL.get(), FallenArchangel.createAttributes().build());
     }
 }

@@ -2,8 +2,10 @@ package com.ancientarcana.client;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.screen.SpellMenuScreen;
+import com.ancientarcana.item.weapon.DawncallerItem;
 import com.ancientarcana.magic.CastingFocus;
 import com.ancientarcana.magic.MagicCapability;
+import com.ancientarcana.network.AbilityPacket;
 import com.ancientarcana.network.CastPacket;
 import com.ancientarcana.network.Network;
 import com.ancientarcana.registry.ModTags;
@@ -58,6 +60,7 @@ public final class ClientEvents {
         while (ClientSetup.SPELL_MENU.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new SpellMenuScreen());
         }
+        while (ClientSetup.ABILITY.consumeClick()) if (mc.screen == null) Network.toServer(new AbilityPacket());
         boolean clicked = false;
         while (ClientSetup.CAST.consumeClick()) clicked = true;
         if (clicked && !holding && mc.screen == null && shouldCast(mc, player)) {
@@ -92,6 +95,8 @@ public final class ClientEvents {
 
     private static boolean shouldCast(Minecraft mc, LocalPlayer player) {
         if (!CastingFocus.canCast(player) || player.isHandsBusy() || MagicCapability.get(player).selected() == null) return false;
+        // Sneaking leaves the button to the ability of the staff.
+        if (sharesUseKey(mc) && player.isSecondaryUseActive() && player.getMainHandItem().getItem() instanceof DawncallerItem) return false;
         return !sharesUseKey(mc) || !targetsInteraction(mc, player);
     }
 

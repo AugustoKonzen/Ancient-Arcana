@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:shield" },
+    { "item": "minecraft:netherite_ingot" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sanctified_fragment" },
+    { "item": "ancientarcana:sacred_feather" }
+  ],
+  "result": { "item": "ancientarcana:aegis_of_dawn" }
+}

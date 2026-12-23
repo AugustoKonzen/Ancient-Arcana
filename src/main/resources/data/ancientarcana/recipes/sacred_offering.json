@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ancientarcana:radiant_crystal" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:radiant_essence" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "ancientarcana:sacred_feather" },
+    { "item": "minecraft:golden_apple" },
+    { "item": "minecraft:ghast_tear" }
+  ],
+  "result": { "item": "ancientarcana:sacred_offering" }
+}

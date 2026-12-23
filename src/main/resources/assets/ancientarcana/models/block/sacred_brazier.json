@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/elemental_brazier", "textures": { "bowl": "ancientarcana:block/sacred_brazier", "coal": "ancientarcana:block/sacred_brazier_top", "flame": "ancientarcana:block/sacred_flame" } }

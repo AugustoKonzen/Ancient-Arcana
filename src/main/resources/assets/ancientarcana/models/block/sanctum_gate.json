@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/glowing_stone", "textures": { "base": "ancientarcana:block/sanctum_gate", "glow": "ancientarcana:block/sanctum_gate_glow" } }

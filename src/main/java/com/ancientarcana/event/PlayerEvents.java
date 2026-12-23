@@ -2,6 +2,7 @@ package com.ancientarcana.event;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.block.ScriptoriumBlock;
+import com.ancientarcana.item.weapon.JudgementItem;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.spell.Spells;
@@ -10,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -90,6 +92,7 @@ public final class PlayerEvents {
             if (event.player instanceof ServerPlayer player) Displacement.beforeFlightTick(player);
             return;
         }
+        if (event.player.isUsingItem() && event.player.getUsedItemHand() == InteractionHand.OFF_HAND && event.player.getMainHandItem().getItem() instanceof JudgementItem) event.player.stopUsingItem();
         if (event.player instanceof ServerPlayer player) SpellEngine.tick(player);
         else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
     }
@@ -117,6 +120,12 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
+        // Judgement takes both hands.
+        if (event.getHand() == InteractionHand.OFF_HAND && event.getEntity().getMainHandItem().getItem() instanceof JudgementItem) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+            return;
+        }
         if (offerCatalyst(event.getEntity(), event.getItemStack())) {
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
             event.setCanceled(true);

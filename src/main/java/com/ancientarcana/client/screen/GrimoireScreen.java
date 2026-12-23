@@ -7,6 +7,7 @@ import com.ancientarcana.client.screen.GrimoireBook.Icon;
 import com.ancientarcana.magic.MagicCapability;
 import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.spell.Spell;
+import net.minecraft.core.NonNullList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -231,8 +232,11 @@ public final class GrimoireScreen extends Screen {
     private void recipe(ResourceLocation id) {
         if (minecraft == null || minecraft.level == null) return;
         minecraft.level.getRecipeManager().byKey(id).ifPresent(recipe -> {
-            if (recipe.getIngredients().size() != 9) return;
-            add(new Crafting(recipe.getIngredients(), recipe.getResultItem(minecraft.level.registryAccess())));
+            if (recipe.getIngredients().size() > 9) return;
+            // Shapeless recipes may leave part of the grid empty.
+            NonNullList<Ingredient> grid = NonNullList.withSize(9, Ingredient.EMPTY);
+            for (int i = 0; i < recipe.getIngredients().size(); i++) grid.set(i, recipe.getIngredients().get(i));
+            add(new Crafting(grid, recipe.getResultItem(minecraft.level.registryAccess())));
             add(new Space(4));
         });
     }
