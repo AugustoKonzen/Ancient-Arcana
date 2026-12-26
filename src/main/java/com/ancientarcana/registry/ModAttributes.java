@@ -28,11 +28,16 @@ public final class ModAttributes {
     public static final RegistryObject<Attribute> LIGHT_RESISTANCE = ATTRIBUTES.register("light_resistance",
             () -> new RangedAttribute("attribute.name.ancientarcana.light_resistance", 1, 0, 1.8).setSyncable(true));
 
+    /** The same, against the damage types tagged as darkness. */
+    public static final RegistryObject<Attribute> DARKNESS_RESISTANCE = ATTRIBUTES.register("darkness_resistance",
+            () -> new RangedAttribute("attribute.name.ancientarcana.darkness_resistance", 1, 0, 1.8).setSyncable(true));
+
     private ModAttributes() {}
 
     /** Fraction of elemental damage that is ignored; negative for the vulnerable. */
     public static double elementalResistance(LivingEntity entity) { return resistance(entity, ELEMENTAL_RESISTANCE.get()); }
     public static double lightResistance(LivingEntity entity) { return resistance(entity, LIGHT_RESISTANCE.get()); }
+    public static double darknessResistance(LivingEntity entity) { return resistance(entity, DARKNESS_RESISTANCE.get()); }
 
     private static double resistance(LivingEntity entity, Attribute type) {
         AttributeInstance attribute = entity.getAttribute(type);
@@ -44,6 +49,7 @@ public final class ModAttributes {
         event.getTypes().forEach(type -> {
             event.add(type, ELEMENTAL_RESISTANCE.get());
             event.add(type, LIGHT_RESISTANCE.get());
+            event.add(type, DARKNESS_RESISTANCE.get());
         });
     }
 }

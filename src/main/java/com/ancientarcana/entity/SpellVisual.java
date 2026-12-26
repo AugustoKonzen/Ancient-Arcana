@@ -18,7 +18,7 @@ import net.minecraftforge.network.NetworkHooks;
 
 /** Temporary decoration of a spell (stone spike, ice block, summoning circle, column of light). It has no gameplay effect. */
 public final class SpellVisual extends Entity {
-    public enum Kind { SPIKE, ICE, CIRCLE, HALO, PILLAR }
+    public enum Kind { SPIKE, ICE, CIRCLE, HALO, PILLAR, RIFT, HANDS }
 
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
@@ -65,6 +65,16 @@ public final class SpellVisual extends Entity {
     /** Column of light. */
     public static SpellVisual pillar(Level level, Vec3 pos, int lifetime, float width) {
         return create(level, pos, Kind.PILLAR, lifetime, width, 12);
+    }
+
+    /** Violet, of any size: marks the ground where darkness is about to rise. */
+    public static SpellVisual rift(Level level, Vec3 pos, int lifetime, float width) {
+        return create(level, pos, Kind.RIFT, lifetime, width, 0.05f);
+    }
+
+    /** Spectral hands that come out of a circle of ground. */
+    public static SpellVisual hands(Level level, Vec3 pos, int lifetime, float width) {
+        return create(level, pos, Kind.HANDS, lifetime, width, 2);
     }
 
     public Kind kind() { return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)]; }

@@ -20,10 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.WeakHashMap;
 
 /** Hammer for both hands: the other one can neither hold a shield nor cast. */
@@ -31,8 +28,7 @@ public final class JudgementItem extends LightWeaponItem {
     private static final int DELAY = 20;
     /** Players whose blow being dealt right now was charged; vanilla resets the charge before the item hears of the hit. */
     private static final Map<Player, Boolean> CHARGED = new WeakHashMap<>();
-    /** For each marked creature, when the mark of each player ends. */
-    private static final Map<LivingEntity, Map<UUID, Long>> MARKS = new WeakHashMap<>();
+    private static final Marks MARKS = new Marks(ParticleTypes.WAX_ON);
 
     public JudgementItem(Properties properties) { super("heavenly_verdict", 16, 0.85f, 2600, false, properties); }
 
@@ -56,32 +52,13 @@ public final class JudgementItem extends LightWeaponItem {
 
     /** Again on the same target only renews it. */
     public static void mark(ServerPlayer player, LivingEntity target) {
-        ServerLevel level = player.serverLevel();
-        int ticks = (int) (AAConfig.weaponValue("judgement_mark_seconds") * 20);
-        Long before = MARKS.computeIfAbsent(target, t -> new HashMap<>()).put(player.getUUID(), level.getGameTime() + ticks);
-        SpellFx.sound(level, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 0.8f);
-        if (before == null || before <= level.getGameTime()) glow(player, target);
+        MARKS.add(player, target, AAConfig.weaponValue("judgement_mark_seconds"));
+        SpellFx.sound(player.serverLevel(), target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 0.8f);
     }
 
-    public static boolean isMarked(Player player, LivingEntity target) {
-        Map<UUID, Long> marks = MARKS.get(target);
-        return marks != null && marks.getOrDefault(player.getUUID(), 0L) > target.level().getGameTime();
-    }
+    public static boolean isMarked(Player player, LivingEntity target) { return MARKS.has(player, target); }
 
-    private static void glow(ServerPlayer player, LivingEntity target) {
-        if (!target.isAlive() || !isMarked(player, target) || !(target.level() instanceof ServerLevel level)) return;
-        SpellFx.ring(level, ParticleTypes.WAX_ON, target.position().add(0, target.getBbHeight() + 0.4, 0), 0.4, 8);
-        SpellScheduler.schedule(8, () -> glow(player, target));
-    }
-
-    /** The marked creature closest to where the player looks. */
-    @Nullable
-    private static LivingEntity choose(ServerPlayer player) {
-        Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
-        return MARKS.keySet().stream().filter(e -> e.level() == player.level() && e.isAlive() && isMarked(player, e)
-                        && e.distanceTo(player) <= AAConfig.weaponValue("heavenly_verdict_range") && Targeting.canHarm(player, e))
-                .max(Comparator.comparingDouble(e -> e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))).orElse(null);
-    }
+    @Nullable private static LivingEntity choose(ServerPlayer player) { return MARKS.choose(player, AAConfig.weaponValue("heavenly_verdict_range")); }
 
     // ------------------------------------------------------------------ verdict
 
@@ -92,7 +69,7 @@ public final class JudgementItem extends LightWeaponItem {
     public void activate(ServerPlayer player, ItemStack stack, InteractionHand hand) {
         LivingEntity target = choose(player);
         if (target == null) return;
-        MARKS.get(target).remove(player.getUUID());
+        MARKS.remove(player, target);
         ServerLevel level = player.serverLevel();
         double radius = AAConfig.weaponValue("heavenly_verdict_radius");
         float damage = WeaponAbilities.lightDamage(player, AAConfig.weaponValue("heavenly_verdict_damage"));

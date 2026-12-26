@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:soul_rune" },
+    { "item": "ancientarcana:soul_rune" },
+    { "item": "ancientarcana:cursed_bone" }
+  ],
+  "result": { "item": "ancientarcana:ancient_sarcophagus" }
+}

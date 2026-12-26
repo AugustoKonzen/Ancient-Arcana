@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "bowl": "ancientarcana:block/soul_brazier", "coal": "ancientarcana:block/soul_brazier_cold", "particle": "#bowl" },
+  "elements": [
+    { "from": [5, 0, 5], "to": [11, 2, 11], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" }, "up": { "texture": "#bowl" }, "down": { "texture": "#bowl", "cullface": "down" } } },
+    { "from": [6.5, 2, 6.5], "to": [9.5, 7, 9.5], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" } } },
+    { "from": [2, 7, 2], "to": [14, 12, 14], "faces": { "north": { "texture": "#bowl" }, "south": { "texture": "#bowl" }, "west": { "texture": "#bowl" }, "east": { "texture": "#bowl" }, "up": { "texture": "#coal" }, "down": { "texture": "#bowl" } } }
+  ]
+}

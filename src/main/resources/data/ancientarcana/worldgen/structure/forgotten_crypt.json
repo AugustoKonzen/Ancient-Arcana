@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:forgotten_crypt",
+  "biomes": "#ancientarcana:has_structure/forgotten_crypt",
+  "spawn_overrides": {
+    "monster": { "bounding_box": "piece", "spawns": [
+      { "type": "ancientarcana:restless_soul", "weight": 12, "minCount": 1, "maxCount": 2 },
+      { "type": "ancientarcana:crypt_knight", "weight": 10, "minCount": 1, "maxCount": 2 },
+      { "type": "ancientarcana:grave_stalker", "weight": 10, "minCount": 1, "maxCount": 2 },
+      { "type": "ancientarcana:bone_colossus", "weight": 4, "minCount": 1, "maxCount": 1 }
+    ] },
+    "ambient": { "bounding_box": "piece", "spawns": [] }
+  },
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin"
+}

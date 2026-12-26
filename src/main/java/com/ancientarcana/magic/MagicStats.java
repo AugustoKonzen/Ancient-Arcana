@@ -2,6 +2,7 @@ package com.ancientarcana.magic;
 
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.item.armor.ElementalArmorItem;
+import com.ancientarcana.item.armor.NecromancerArmorItem;
 import com.ancientarcana.item.armor.SeraphicArmorItem;
 import com.ancientarcana.registry.ModEnchantments;
 import com.ancientarcana.spell.Element;
@@ -40,21 +41,27 @@ public final class MagicStats {
         return SeraphicArmorItem.isFullSet(player) ? AAConfig.armorValue(name) : 0;
     }
 
+    /** Part of Abyssal Attunement, the bonus of the full Necromancer Armor. */
+    private static double abyssalBonus(Player player, String name) {
+        return NecromancerArmorItem.isFullSet(player) ? AAConfig.armorValue(name) : 0;
+    }
+
     /** Natural maximum plus external bonuses; may exceed the natural cap. */
     public static double maxMana(Player player, PlayerMagic magic) {
         return magic.naturalMaxMana() + armorBonus(player, ModEnchantments.MAX_MANA) + pieceBonus(player, ArmorItem.Type.LEGGINGS, "leggings_max_mana")
-                + (SeraphicArmorItem.isWearing(player, ArmorItem.Type.LEGGINGS) ? AAConfig.armorValue("seraphic_leggings_max_mana") : 0);
+                + (SeraphicArmorItem.isWearing(player, ArmorItem.Type.LEGGINGS) ? AAConfig.armorValue("seraphic_leggings_max_mana") : 0)
+                + (NecromancerArmorItem.isWearing(player, ArmorItem.Type.LEGGINGS) ? AAConfig.armorValue("necromancer_leggings_max_mana") : 0);
     }
 
     public static double regenPerSecond(Player player, PlayerMagic magic) {
         double base = AAConfig.REGEN_FLAT.get() + maxMana(player, magic) * AAConfig.REGEN_PERCENT.get();
-        return base * (1 + armorBonus(player, ModEnchantments.MANA_REGEN) + setBonus(player, "set_mana_regen") + divineBonus(player, "seraphic_set_mana_regen"));
+        return base * (1 + armorBonus(player, ModEnchantments.MANA_REGEN) + setBonus(player, "set_mana_regen") + divineBonus(player, "seraphic_set_mana_regen") + abyssalBonus(player, "necromancer_set_mana_regen"));
     }
 
     public static double powerMultiplier(Player player, Spell spell) { return powerMultiplier(player, spell.school(), spell.element()); }
 
     public static double powerMultiplier(Player player, School school, Element element) {
-        double bonus = armorBonus(player, ModEnchantments.powerFor(element)) + seraphicPower(player, school);
+        double bonus = armorBonus(player, ModEnchantments.powerFor(element)) + attunedPower(player, school);
         if (school == School.ELEMENTAL) {
             bonus += armorBonus(player, ModEnchantments.ELEMENTAL_POWER)
                     + pieceBonus(player, ArmorItem.Type.HELMET, "helmet_elemental_power") + setBonus(player, "set_elemental_power");
@@ -62,10 +69,13 @@ public final class MagicStats {
         return 1 + bonus;
     }
 
-    /** Light power of the Seraphic Armor, which strengthens damage, healing and shields but never makes an effect last longer. */
-    public static double seraphicPower(Player player, School school) {
-        if (school != School.LIGHT) return 0;
-        return (SeraphicArmorItem.isWearing(player, ArmorItem.Type.HELMET) ? AAConfig.armorValue("seraphic_helmet_light_power") : 0) + divineBonus(player, "seraphic_set_light_power");
+    /** Power of the Seraphic or the Necromancer Armor. It strengthens damage, healing and shields, but never makes an effect last longer or a curse deeper. */
+    public static double attunedPower(Player player, School school) {
+        return switch (school) {
+            case LIGHT -> (SeraphicArmorItem.isWearing(player, ArmorItem.Type.HELMET) ? AAConfig.armorValue("seraphic_helmet_light_power") : 0) + divineBonus(player, "seraphic_set_light_power");
+            case DARKNESS -> (NecromancerArmorItem.isWearing(player, ArmorItem.Type.HELMET) ? AAConfig.armorValue("necromancer_helmet_darkness_power") : 0) + abyssalBonus(player, "necromancer_set_darkness_power");
+            default -> 0;
+        };
     }
 
     public static double costMultiplier(Player player) {
@@ -79,6 +89,7 @@ public final class MagicStats {
         double recovery = 1 + switch (spell.school()) {
             case ELEMENTAL -> setBonus(player, "set_cooldown_recovery");
             case LIGHT -> divineBonus(player, "seraphic_set_cooldown_recovery");
+            case DARKNESS -> abyssalBonus(player, "necromancer_set_cooldown_recovery");
             default -> 0;
         };
         return (int) Math.round(spell.cooldownSeconds() * 20 * Math.max(0, 1 - reduction) / recovery);

@@ -2,7 +2,7 @@ package com.ancientarcana.event;
 
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.block.ScriptoriumBlock;
-import com.ancientarcana.item.weapon.JudgementItem;
+import com.ancientarcana.item.weapon.AbilityWeaponItem;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.spell.Spells;
@@ -92,9 +92,12 @@ public final class PlayerEvents {
             if (event.player instanceof ServerPlayer player) Displacement.beforeFlightTick(player);
             return;
         }
-        if (event.player.isUsingItem() && event.player.getUsedItemHand() == InteractionHand.OFF_HAND && event.player.getMainHandItem().getItem() instanceof JudgementItem) event.player.stopUsingItem();
-        if (event.player instanceof ServerPlayer player) SpellEngine.tick(player);
-        else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
+        if (event.player.isUsingItem() && event.player.getUsedItemHand() == InteractionHand.OFF_HAND && AbilityWeaponItem.isTwoHanded(event.player.getMainHandItem())) event.player.stopUsingItem();
+        if (event.player instanceof ServerPlayer player) {
+            // The game lets the health stay over a maximum that went down.
+            if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+            SpellEngine.tick(player);
+        } else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
     }
 
     @SubscribeEvent
@@ -120,8 +123,8 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
-        // Judgement takes both hands.
-        if (event.getHand() == InteractionHand.OFF_HAND && event.getEntity().getMainHandItem().getItem() instanceof JudgementItem) {
+        // Some weapons take both hands.
+        if (event.getHand() == InteractionHand.OFF_HAND && AbilityWeaponItem.isTwoHanded(event.getEntity().getMainHandItem())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
             return;

@@ -6,8 +6,10 @@ import com.ancientarcana.item.AncientGrimoireItem;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.item.PrimordialOfferingItem;
 import com.ancientarcana.item.AncientThomeItem;
+import com.ancientarcana.item.NecroticOfferingItem;
 import com.ancientarcana.item.SacredOfferingItem;
 import com.ancientarcana.item.armor.ElementalArmorItem;
+import com.ancientarcana.item.armor.NecromancerArmorItem;
 import com.ancientarcana.item.armor.SeraphicArmorItem;
 import com.ancientarcana.item.weapon.*;
 import com.ancientarcana.spell.School;
@@ -96,6 +98,27 @@ public final class ModItems {
     /** Seraphic Armor, from head to feet. */
     public static final Map<ArmorItem.Type, RegistryObject<SeraphicArmorItem>> SERAPHIC_ARMOR = new EnumMap<>(ArmorItem.Type.class);
 
+    // --- Forgotten Crypt
+
+    public static final RegistryObject<Item> DARK_ESSENCE = material("dark_essence", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> SOUL_SHARD = material("soul_shard", Rarity.RARE);
+    public static final RegistryObject<Item> CURSED_BONE = material("cursed_bone", Rarity.RARE);
+    public static final RegistryObject<Item> NECROTIC_FRAGMENT = material("necrotic_fragment", Rarity.RARE);
+    public static final RegistryObject<Item> SOUL_CRYSTAL = material("soul_crystal", Rarity.EPIC);
+    /** Proof of victory over the Ancient Lich. It has no use yet. */
+    public static final RegistryObject<Item> SOUL_CORE = core("soul_core");
+    public static final RegistryObject<NecroticOfferingItem> NECROTIC_OFFERING = ITEMS.register("necrotic_offering",
+            () -> new NecroticOfferingItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
+
+    public static final RegistryObject<SoulreaperItem> SOULREAPER = ITEMS.register("soulreaper", () -> new SoulreaperItem(weapon()));
+    public static final RegistryObject<BloodletterItem> BLOODLETTER = ITEMS.register("bloodletter", () -> new BloodletterItem(weapon()));
+    public static final RegistryObject<GravetideItem> GRAVETIDE = ITEMS.register("gravetide", () -> new GravetideItem(weapon()));
+    public static final RegistryObject<LichStaffItem> LICH_STAFF = ITEMS.register("staff_of_the_lich", () -> new LichStaffItem(weapon()));
+    public static final List<RegistryObject<? extends Item>> DARK_WEAPONS = List.of(SOULREAPER, BLOODLETTER, GRAVETIDE, LICH_STAFF);
+
+    /** Necromancer Armor, from head to feet. */
+    public static final Map<ArmorItem.Type, RegistryObject<NecromancerArmorItem>> NECROMANCER_ARMOR = new EnumMap<>(ArmorItem.Type.class);
+
     /** Items without special behaviour, in the order of the creative tab. */
     private static final List<RegistryObject<? extends Item>> TEMPLE = new ArrayList<>();
 
@@ -133,6 +156,20 @@ public final class ModItems {
         egg("cathedral_sentinel", ModEntities.CATHEDRAL_SENTINEL, 0xA9A79F, 0xFFE9A8);
         egg("lost_acolyte", ModEntities.LOST_ACOLYTE, 0x8C7B5E, 0xF0E6C8);
         egg("fallen_archangel", ModEntities.FALLEN_ARCHANGEL, 0xFFFFFF, 0xE0A11C);
+
+        TEMPLE.addAll(List.of(DARK_ESSENCE, SOUL_SHARD, CURSED_BONE, NECROTIC_FRAGMENT, SOUL_CRYSTAL, SOUL_CORE, NECROTIC_OFFERING));
+        TEMPLE.addAll(DARK_WEAPONS);
+        for (ArmorItem.Type type : ArmorItem.Type.values()) {
+            NECROMANCER_ARMOR.put(type, ITEMS.register("necromancer_" + type.getName(), () -> new NecromancerArmorItem(type, new Item.Properties().rarity(Rarity.EPIC).fireResistant())));
+        }
+        TEMPLE.addAll(NECROMANCER_ARMOR.values());
+        for (var block : List.of(ModBlocks.NECROTIC_STONE, ModBlocks.NECROTIC_BRICKS, ModBlocks.CRACKED_NECROTIC_BRICKS, ModBlocks.SOUL_RUNE, ModBlocks.SOUL_BRAZIER,
+                ModBlocks.FUNERARY_SARCOPHAGUS, ModBlocks.ANCIENT_SARCOPHAGUS)) block(block);
+        egg("restless_soul", ModEntities.RESTLESS_SOUL, 0x9FB8FF, 0x5A3F9E);
+        egg("crypt_knight", ModEntities.CRYPT_KNIGHT, 0x2E2A38, 0xD8D0B8);
+        egg("grave_stalker", ModEntities.GRAVE_STALKER, 0x17141F, 0x8E4BD8);
+        egg("bone_colossus", ModEntities.BONE_COLOSSUS, 0xD8D0B8, 0x4B4458);
+        egg("ancient_lich", ModEntities.ANCIENT_LICH, 0x1C1228, 0xC79BFF);
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()

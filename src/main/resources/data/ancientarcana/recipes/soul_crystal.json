@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "minecraft:amethyst_shard" }
+  ],
+  "result": { "item": "ancientarcana:soul_crystal" }
+}

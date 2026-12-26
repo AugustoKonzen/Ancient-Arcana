@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_ingot" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:cursed_bone" },
+    { "item": "ancientarcana:cursed_bone" },
+    { "item": "minecraft:stick" }
+  ],
+  "result": { "item": "ancientarcana:soulreaper" }
+}

@@ -20,7 +20,7 @@ O Gradle baixa o JDK 17 sozinho se ele não estiver instalado.
 | `magic` | Mana, conjuração, cooldowns, aprendizado e atributos |
 | `config` | Todos os números de balanceamento |
 | `registry`, `item`, `block`, `entity`, `effect`, `enchantment` | Conteúdo registrado no jogo |
-| `worldgen` | Ancient Mage Tower, Elemental Temple e Ruined Sanctuary |
+| `worldgen` | Ancient Mage Tower, Elemental Temple, Ruined Sanctuary e Forgotten Crypt |
 | `elemental` | Os cinco elementos do templo e o que cada um faz |
 | `event`, `network`, `client` | Eventos, pacotes, telas, HUD e renderização |
 | `gametest` | Testes automatizados |
@@ -40,4 +40,4 @@ Config, árvore de habilidades, menu e grimório são gerados a partir da defini
 
 ## Comandos de operador
 
-`/ancientarcana learnall | learncommon | learnunorthodox | reset | refill | maxmana <valor>` e `/locate structure ancientarcana:ancient_mage_tower`, `ancientarcana:elemental_temple` ou `ancientarcana:ruined_sanctuary`
+`/ancientarcana learnall | learncommon | learnunorthodox | reset | refill | maxmana <valor>` e `/locate structure ancientarcana:ancient_mage_tower`, `ancientarcana:elemental_temple`, `ancientarcana:ruined_sanctuary` ou `ancientarcana:forgotten_crypt`

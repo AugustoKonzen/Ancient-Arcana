@@ -28,7 +28,7 @@ public final class CurseSpell extends Spell {
     public boolean cast(SpellContext ctx) {
         LivingEntity target = Targeting.inSight(ctx.caster(), ctx.ranged("range"), e -> Targeting.canHarm(ctx.caster(), e));
         if (target == null) return SpellEngine.fail(ctx.caster(), SpellMessages.noTarget());
-        int amplifier = com.ancientarcana.effect.CurseEffect.amplifierFor(ctx.powered("damage_bonus"));
+        int amplifier = com.ancientarcana.effect.CurseEffect.amplifierFor(ctx.lasting("damage_bonus"));
         target.addEffect(new MobEffectInstance(ModEffects.CURSE.get(), ctx.ticks("duration_seconds"), amplifier), ctx.caster());
         if (target instanceof Mob mob) mob.setLastHurtByMob(ctx.caster());
         SpellFx.line(ctx.level(), ParticleTypes.WITCH, ctx.eye().add(0, -0.3, 0), target.getBoundingBox().getCenter(), 0.4);

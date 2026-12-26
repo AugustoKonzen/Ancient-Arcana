@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    { "item": "ancientarcana:necrotic_stone" },
+    { "item": "ancientarcana:dark_essence" }
+  ],
+  "result": { "item": "ancientarcana:soul_rune" }
+}

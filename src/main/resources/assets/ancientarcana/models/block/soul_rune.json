@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/glowing_stone", "textures": { "base": "ancientarcana:block/necrotic_stone", "glow": "ancientarcana:block/soul_rune" } }

@@ -1,0 +1,4 @@
+{
+  "structures": [ { "structure": "ancientarcana:forgotten_crypt", "weight": 1 } ],
+  "placement": { "type": "minecraft:random_spread", "spacing": 16, "separation": 7, "salt": 264981735 }
+}

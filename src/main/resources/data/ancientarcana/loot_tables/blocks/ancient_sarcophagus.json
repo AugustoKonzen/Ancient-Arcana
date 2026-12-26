@@ -1,0 +1,4 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:ancient_sarcophagus" } ], "conditions": [ { "condition": "minecraft:block_state_property", "block": "ancientarcana:ancient_sarcophagus", "properties": { "head": "true" } } ] } ]
+}

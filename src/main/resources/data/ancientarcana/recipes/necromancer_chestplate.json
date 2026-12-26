@@ -1,0 +1,16 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_chestplate" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:cursed_bone" }
+  ],
+  "result": { "item": "ancientarcana:necromancer_chestplate" }
+}

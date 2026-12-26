@@ -39,6 +39,10 @@ public final class AAConfig {
     public static ForgeConfigSpec.DoubleValue ARCHANGEL_POWER;
     public static ForgeConfigSpec.DoubleValue SANCTUARY_DENSITY;
     public static ForgeConfigSpec.IntValue SANCTUARY_SPAWN_LIMIT;
+    public static ForgeConfigSpec.DoubleValue DARK_CREATURE_POWER;
+    public static ForgeConfigSpec.DoubleValue LICH_POWER;
+    public static ForgeConfigSpec.DoubleValue CRYPT_DENSITY;
+    public static ForgeConfigSpec.IntValue CRYPT_SPAWN_LIMIT;
 
     private static ForgeConfigSpec SPEC;
 
@@ -117,6 +121,32 @@ public final class AAConfig {
         weapon(b, "sanctuary_healing", 2);
         weapon(b, "sanctuary_damage_reduction", 0.10);
         b.pop();
+        b.comment("Darkness weapons.").push("darkness");
+        weapon(b, "soulreaper_health_toll", 0.30);
+        weapon(b, "soulreaper_life_steal", 0.15);
+        weapon(b, "soulreaper_max_healing", 3);
+        ability(b, "soul_cleave", 140, 14);
+        weapon(b, "soul_cleave_range", 5);
+        weapon(b, "soul_cleave_damage", 24);
+        weapon(b, "soul_cleave_life_steal", 0.20);
+        weapon(b, "soul_cleave_max_healing", 8);
+        weapon(b, "bloodletter_mark_seconds", 5);
+        ability(b, "blood_pact", 60, 10);
+        weapon(b, "blood_pact_range", 4);
+        weapon(b, "blood_pact_damage", 26);
+        weapon(b, "blood_pact_life", 4);
+        weapon(b, "gravetide_curse_bonus", 0.15);
+        ability(b, "grave_command", 110, 12);
+        weapon(b, "grave_command_range", 7);
+        weapon(b, "grave_command_damage", 18);
+        weapon(b, "grave_command_curse_seconds", 6);
+        weapon(b, "lich_staff_darkness_power", 0.15);
+        ability(b, "grave_legion", 220, 45);
+        weapon(b, "grave_legion_count", 3);
+        weapon(b, "grave_legion_seconds", 25);
+        weapon(b, "grave_legion_health", 20);
+        weapon(b, "grave_legion_damage", 6);
+        b.pop();
         b.pop();
 
         b.comment("Elemental Armor. Fractions (0.05 = 5%), except leggings_max_mana. Armor points, toughness, knockback resistance and durability are fixed.").push("elemental_armor");
@@ -143,6 +173,18 @@ public final class AAConfig {
         armor(b, "seraphic_set_cooldown_recovery", 0.10);
         b.pop();
 
+        b.comment("Necromancer Armor. The same rules as the Elemental Armor, for Darkness.").push("necromancer_armor");
+        armor(b, "necromancer_darkness_resistance_per_piece", 0.05);
+        armor(b, "necromancer_helmet_darkness_power", 0.05);
+        armor(b, "necromancer_chestplate_darkness_resistance", 0.05);
+        armor(b, "necromancer_leggings_max_mana", 50);
+        armor(b, "necromancer_boots_movement_speed", 0.05);
+        armor(b, "necromancer_boots_fall_damage_reduction", 0.20);
+        armor(b, "necromancer_set_darkness_power", 0.10);
+        armor(b, "necromancer_set_mana_regen", 0.20);
+        armor(b, "necromancer_set_cooldown_recovery", 0.10);
+        b.pop();
+
         b.comment("Creatures of the Elemental Temple.").push("elemental_creatures");
         CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
         BOSS_AFFINITY_SECONDS = b.comment("Seconds between changes of affinity of The Primordial.").defineInRange("primordial_affinity_seconds", 14, 1, 3600);
@@ -153,6 +195,13 @@ public final class AAConfig {
         ARCHANGEL_POWER = b.comment("Multiplies every attack of the Fallen Archangel.").defineInRange("fallen_archangel_attack_multiplier", 1.0, 0, 100);
         SANCTUARY_DENSITY = b.comment("First inhabitants of a newly generated sanctuary: 0.5 is half of them, 2 is twice as many. Fractions are chances.").defineInRange("initial_density", 1.0, 0, 5);
         SANCTUARY_SPAWN_LIMIT = b.comment("No more of them appear where this many are already within 24 blocks.").defineInRange("natural_spawn_limit", 6, 0, 100);
+        b.pop();
+
+        b.comment("Creatures of the Forgotten Crypt.").push("dark_creatures");
+        DARK_CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
+        LICH_POWER = b.comment("Multiplies every attack of the Ancient Lich.").defineInRange("ancient_lich_attack_multiplier", 1.0, 0, 100);
+        CRYPT_DENSITY = b.comment("First inhabitants of a newly generated crypt, those hidden in sarcophagi included: 0.5 is half of them, 2 is twice as many. Fractions are chances.").defineInRange("initial_density", 1.0, 0, 5);
+        CRYPT_SPAWN_LIMIT = b.comment("No more of them appear where this many are already within 24 blocks.").defineInRange("natural_spawn_limit", 6, 0, 100);
         b.pop();
 
         b.push("spells");

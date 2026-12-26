@@ -71,7 +71,7 @@ public final class SanctuaryTests {
             all = all == null ? AABB.of(box) : all.minmax(AABB.of(box));
         }
         // Chunk by chunk and in any order, so that a dependency between chunks would show.
-        List<ChunkPos> chunks = new ArrayList<>(ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(all.minX, 0, all.minZ)), new ChunkPos(BlockPos.containing(all.maxX, 0, all.maxZ))).toList());
+        List<ChunkPos> chunks = hold(level, all, true);
         java.util.Collections.shuffle(chunks, new java.util.Random(layout.seed()));
         for (ChunkPos chunk : chunks) {
             BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
@@ -86,13 +86,14 @@ public final class SanctuaryTests {
 
     private static void demolish(ServerLevel level, SanctuaryLayout layout, AABB area) {
         SanctuaryData.get(level).forget(layout.origin());
-        level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+        level.getEntitiesOfClass(Mob.class, area.inflate(40).expandTowards(0, -300, 0), m -> m instanceof LightCreature).forEach(Entity::discard); // some may have left, or fallen
         for (BlockPos p : blocks(area)) {
             if (level.getBlockState(p).isAir()) continue;
             if (level.getBlockEntity(p) instanceof ChestBlockEntity chest) chest.setLootTable(null, 0);
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         }
         level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+        hold(level, area.inflate(-2, 0, -2), false);
     }
 
     private static BlockPos step(SanctuaryLayout layout, BlockPos world) { return layout.local(world); }
@@ -233,8 +234,10 @@ public final class SanctuaryTests {
         expected.put(layout.at(30, 1, -20), Set.of("cathedral_sentinel", "fallen_guardian"));
         expected.put(layout.throne(), Set.of());
         expected.put(layout.entrance(), Set.of());
-        helper.runAfterDelay(60, () -> { // until the light is updated
+        helper.runAfterDelay(60, () -> {
+        expected.keySet().stream().filter(pos -> layout.local(pos).getX() > 0).forEach(pos -> awaitShade(level, pos));
         try {
+            level.getEntitiesOfClass(Mob.class, area).forEach(Entity::discard); // those that already came
             expected.forEach((pos, types) -> {
                 level.getChunkAt(pos).addReferenceForStructure(structure, origin.toLong());
                 var category = net.minecraft.world.entity.MobCategory.MONSTER;

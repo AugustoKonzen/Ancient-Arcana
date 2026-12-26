@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:stick" },
+    { "item": "minecraft:stick" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "ancientarcana:cursed_bone" }
+  ],
+  "result": { "item": "ancientarcana:staff_of_the_lich" }
+}

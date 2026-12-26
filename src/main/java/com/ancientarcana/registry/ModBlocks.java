@@ -1,6 +1,7 @@
 package com.ancientarcana.registry;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.block.AncientSarcophagusBlock;
 import com.ancientarcana.block.BrazierBlock;
 import com.ancientarcana.block.BellOfDawnBlock;
 import com.ancientarcana.block.PrimordialAltarBlock;
@@ -9,9 +10,13 @@ import com.ancientarcana.block.RadiantRuneBlock;
 import com.ancientarcana.block.RuneBlock;
 import com.ancientarcana.block.SacredBrazierBlock;
 import com.ancientarcana.block.SanctuaryBlockEntity;
+import com.ancientarcana.block.SarcophagusBlock;
+import com.ancientarcana.block.SarcophagusBlockEntity;
 import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.block.ScriptoriumBlockEntity;
 import com.ancientarcana.block.SealBlock;
+import com.ancientarcana.block.SoulBrazierBlock;
+import com.ancientarcana.block.SoulRuneBlock;
 import com.ancientarcana.elemental.Affinity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -82,6 +87,24 @@ public final class ModBlocks {
     public static final RegistryObject<BlockEntityType<SanctuaryBlockEntity>> SANCTUARY_ENTITY = BLOCK_ENTITIES.register("sanctuary",
             () -> BlockEntityType.Builder.of(SanctuaryBlockEntity::new, BELL_OF_DAWN.get(), RADIANT_ALTAR.get()).build(null));
 
+    // --- Forgotten Crypt
+
+    public static final RegistryObject<Block> NECROTIC_STONE = necrotic("necrotic_stone");
+    public static final RegistryObject<Block> NECROTIC_BRICKS = necrotic("necrotic_stone_bricks");
+    public static final RegistryObject<Block> CRACKED_NECROTIC_BRICKS = necrotic("cracked_necrotic_stone_bricks");
+    public static final RegistryObject<SoulRuneBlock> SOUL_RUNE = BLOCKS.register("soul_rune", () -> new SoulRuneBlock(dark().strength(2, 6).lightLevel(state -> 7)));
+    public static final RegistryObject<SoulBrazierBlock> SOUL_BRAZIER = BLOCKS.register("soul_brazier",
+            () -> new SoulBrazierBlock(dark().strength(2.5f, 6).sound(SoundType.LANTERN).noOcclusion().lightLevel(state -> state.getValue(SoulBrazierBlock.LIT) ? 10 : 0)));
+    public static final RegistryObject<SarcophagusBlock> FUNERARY_SARCOPHAGUS = BLOCKS.register("funerary_sarcophagus",
+            () -> new SarcophagusBlock(dark().strength(2.5f, 6).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    /** Can be mined with anything, and is never lost that way. */
+    public static final RegistryObject<AncientSarcophagusBlock> ANCIENT_SARCOPHAGUS = BLOCKS.register("ancient_sarcophagus",
+            () -> new AncientSarcophagusBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).sound(SoundType.DEEPSLATE).strength(5, 1200).noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> 7)));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<SarcophagusBlockEntity>> SARCOPHAGUS_ENTITY = BLOCK_ENTITIES.register("sarcophagus",
+            () -> BlockEntityType.Builder.of(SarcophagusBlockEntity::new, FUNERARY_SARCOPHAGUS.get(), ANCIENT_SARCOPHAGUS.get()).build(null));
+
     private ModBlocks() {}
 
     private static BlockBehaviour.Properties stone() {
@@ -95,4 +118,10 @@ public final class ModBlocks {
     }
 
     private static RegistryObject<Block> sanctified(String name) { return BLOCKS.register(name, () -> new Block(light().strength(2, 6))); }
+
+    private static BlockBehaviour.Properties dark() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    private static RegistryObject<Block> necrotic(String name) { return BLOCKS.register(name, () -> new Block(dark().strength(2, 6))); }
 }

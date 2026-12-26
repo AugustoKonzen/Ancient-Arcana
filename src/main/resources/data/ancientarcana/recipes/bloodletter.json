@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_ingot" },
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:necrotic_fragment" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "ancientarcana:soul_shard" }
+  ],
+  "result": { "item": "ancientarcana:bloodletter" }
+}

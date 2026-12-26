@@ -16,6 +16,8 @@ public final class ModTags {
     public static final TagKey<DamageType> ELEMENTAL_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("elemental"));
     /** Damage reduced by Light Resistance. */
     public static final TagKey<DamageType> LIGHT_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("light"));
+    /** Damage reduced by Darkness Resistance. */
+    public static final TagKey<DamageType> DARKNESS_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("darkness"));
 
     private ModTags() {}
 }

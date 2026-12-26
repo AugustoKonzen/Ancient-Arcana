@@ -4,8 +4,8 @@ import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.ClientSetup;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.elemental.Affinity;
+import com.ancientarcana.item.armor.AttunedArmorItem;
 import com.ancientarcana.item.armor.ElementalArmorItem;
-import com.ancientarcana.item.armor.SeraphicArmorItem;
 import com.ancientarcana.item.weapon.ActiveAbility;
 import com.ancientarcana.item.weapon.ElementalWeaponItem;
 import com.ancientarcana.magic.PlayerMagic;
@@ -29,6 +29,7 @@ import net.minecraftforge.registries.RegistryObject;
 import javax.annotation.Nullable;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -167,9 +168,21 @@ final class GrimoireBook {
         entry(items, "sanctuary_blocks", Icon.of(ModBlocks.SACRED_BRAZIER.get())).with(row(ModBlocks.SANCTIFIED_STONE.get(), ModBlocks.SANCTIFIED_BRICKS.get(), ModBlocks.CRACKED_SANCTIFIED_BRICKS.get()))
                 .text("sanctuary_blocks").with(row(ModBlocks.RADIANT_RUNE.get(), ModBlocks.SACRED_BRAZIER.get())).text("sanctuary_blocks.light");
 
+        entry(items, "dark_materials", Icon.of(ModItems.DARK_ESSENCE.get())).with(row(ModItems.DARK_ESSENCE.get())).text("dark_materials")
+                .with(row(ModItems.SOUL_SHARD.get())).text("dark_materials.shard").with(row(ModItems.CURSED_BONE.get())).text("dark_materials.bone")
+                .with(row(ModItems.NECROTIC_FRAGMENT.get())).text("dark_materials.fragment").with(link("crypt"));
+        crafted(entry(items, "soul_crystal", Icon.of(ModItems.SOUL_CRYSTAL.get())).with(row(ModItems.SOUL_CRYSTAL.get())).text("soul_crystal"), "soul_crystal").with(link("dark_materials"));
+        entry(items, "soul_core", Icon.of(ModItems.SOUL_CORE.get())).with(row(ModItems.SOUL_CORE.get())).text("soul_core").text("soul_core.use");
+        crafted(entry(items, "necrotic_offering", Icon.of(ModItems.NECROTIC_OFFERING.get())).with(row(ModItems.NECROTIC_OFFERING.get())).text("necrotic_offering").text("necrotic_offering.use"), "necrotic_offering").with(link("crypt"));
+        entry(items, "crypt_blocks", Icon.of(ModBlocks.SOUL_BRAZIER.get())).with(row(ModBlocks.NECROTIC_STONE.get(), ModBlocks.NECROTIC_BRICKS.get(), ModBlocks.CRACKED_NECROTIC_BRICKS.get()))
+                .text("crypt_blocks").with(row(ModBlocks.SOUL_RUNE.get(), ModBlocks.SOUL_BRAZIER.get())).text("crypt_blocks.light")
+                .with(row(ModBlocks.FUNERARY_SARCOPHAGUS.get(), ModBlocks.ANCIENT_SARCOPHAGUS.get())).text("crypt_blocks.sarcophagus");
+
         Category weapons = category("weapons", Icon.of(ModItems.FLAMEBRAND.get()));
-        Category light = part(weapons, "light_weapons", Icon.of(ModItems.SUNBLADE.get())), elemental = part(weapons, "elemental_weapons", Icon.of(ModItems.FLAMEBRAND.get()));
-        for (var weapon : ModItems.LIGHT_WEAPONS) lightWeapon(light, weapon.getId().getPath(), weapon.get());
+        Category light = part(weapons, "light_weapons", Icon.of(ModItems.SUNBLADE.get())), elemental = part(weapons, "elemental_weapons", Icon.of(ModItems.FLAMEBRAND.get())),
+                dark = part(weapons, "dark_weapons", Icon.of(ModItems.SOULREAPER.get()));
+        for (var weapon : ModItems.LIGHT_WEAPONS) abilityWeapon(light, weapon.getId().getPath(), weapon.get(), "radiant_crystal", "light_materials");
+        for (var weapon : ModItems.DARK_WEAPONS) abilityWeapon(dark, weapon.getId().getPath(), weapon.get(), "soul_crystal", "dark_materials");
         for (var weapon : ModItems.WEAPONS) weapon(elemental, weapon.getId().getPath(), weapon.get());
 
         armors();
@@ -186,6 +199,10 @@ final class GrimoireBook {
                 .with(new Heading(Component.translatable("grimoire.ancientarcana.treasure"))).text("sanctuary.treasure")
                 .with(row(ModItems.RADIANT_ESSENCE.get(), ModItems.SACRED_FEATHER.get(), ModItems.SANCTIFIED_FRAGMENT.get(), ModItems.RADIANT_CRYSTAL.get()))
                 .with(link("light_materials")).with(link("radiant_crystal"));
+        entry(structures, "crypt", Icon.of(ModBlocks.SOUL_RUNE.get())).text("crypt").text("crypt.levels").text("crypt.creatures").text("crypt.sarcophagi").text("crypt.sleeper").text("crypt.secrets")
+                .with(new Heading(Component.translatable("grimoire.ancientarcana.treasure"))).text("crypt.treasure")
+                .with(row(ModItems.DARK_ESSENCE.get(), ModItems.SOUL_SHARD.get(), ModItems.CURSED_BONE.get(), ModItems.NECROTIC_FRAGMENT.get(), ModItems.SOUL_CRYSTAL.get()))
+                .with(link("dark_materials")).with(link("soul_crystal"));
 
         category(INDEX, Icon.of(Items.SPYGLASS));
     }
@@ -278,7 +295,7 @@ final class GrimoireBook {
     }
 
     /** Its numbers are the attributes of the item and the config of its ability. */
-    private static void lightWeapon(Category category, String id, Item weapon) {
+    private static void abilityWeapon(Category category, String id, Item weapon, String crystal, String materials) {
         Entry entry = add(category, id, weapon.getDescription(), Icon.of(weapon)).with(row(weapon)).text("weapon." + id);
         ItemStack stack = new ItemStack(weapon);
         var attributes = weapon.getAttributeModifiers(EquipmentSlot.MAINHAND, stack);
@@ -292,7 +309,7 @@ final class GrimoireBook {
                     .with(new PageBreak()).with(new Heading(ability.abilityName())).with(new Text(ability.abilityDescription())).with(new Text(ability.abilityCost()))
                     .with(new Text(Component.translatable("ability.ancientarcana." + ability.keyHint(), ClientSetup.ABILITY.getTranslatedKeyMessage())));
         }
-        crafted(entry, id).with(link("radiant_crystal")).with(link("light_materials"));
+        crafted(entry, id).with(link(crystal)).with(link(materials));
     }
 
     private static double sum(java.util.Collection<AttributeModifier> modifiers) { return modifiers.stream().mapToDouble(AttributeModifier::getAmount).sum(); }
@@ -305,7 +322,8 @@ final class GrimoireBook {
         Icon icon = Icon.of(ModItems.ELEMENTAL_ARMOR.get(ArmorItem.Type.CHESTPLATE).get());
         Category armors = category("armors", icon);
         elementalArmor(part(armors, "elemental_armor", icon), pieces);
-        seraphicArmor(part(armors, "seraphic_armor", Icon.of(ModItems.SERAPHIC_ARMOR.get(ArmorItem.Type.CHESTPLATE).get())));
+        attunedArmor(part(armors, "seraphic_armor", Icon.of(ModItems.SERAPHIC_ARMOR.get(ArmorItem.Type.CHESTPLATE).get())), ModItems.SERAPHIC_ARMOR.values(), "radiant_crystal", "light_materials", "sanctuary");
+        attunedArmor(part(armors, "necromancer_armor", Icon.of(ModItems.NECROMANCER_ARMOR.get(ArmorItem.Type.CHESTPLATE).get())), ModItems.NECROMANCER_ARMOR.values(), "soul_crystal", "dark_materials", "crypt");
     }
 
     private static void elementalArmor(Category category, ElementalArmorItem[] pieces) {
@@ -335,38 +353,39 @@ final class GrimoireBook {
         bullet(set, ModItems.ELEMENTAL_ARMOR.get(ArmorItem.Type.BOOTS).get().bonusDescription());
     }
 
-    private static void seraphicArmor(Category category) {
-        SeraphicArmorItem[] pieces = ModItems.SERAPHIC_ARMOR.values().stream().map(RegistryObject::get).toArray(SeraphicArmorItem[]::new);
+    /** @param crystal @param materials @param place entries about what it is made of and where that is found */
+    private static void attunedArmor(Category category, Collection<? extends RegistryObject<? extends AttunedArmorItem>> armor, String crystal, String materials, String place) {
+        AttunedArmorItem[] pieces = armor.stream().map(RegistryObject::get).toArray(AttunedArmorItem[]::new);
+        String name = pieces[0].set(), resisted = pieces[0].resisted();
         double resistance = 0, knockback = 0, toughness = 0;
         int defense = 0;
-        for (SeraphicArmorItem piece : pieces) {
+        for (AttunedArmorItem piece : pieces) {
             resistance += piece.resistance();
             knockback += piece.getMaterial().getKnockbackResistance();
             toughness += piece.getToughness();
             defense += piece.getDefense();
         }
-        entry(category, "seraphic_about", Icon.of(ModItems.ANCIENT_GRIMOIRE.get())).with(row(pieces)).text("seraphic_about").text("seraphic_about.use").text("seraphic_about.craft")
-                .with(link("radiant_crystal")).with(link("light_materials")).with(link("sanctuary"));
-        entry(category, "seraphic_resistance", Icon.of(ModItems.RADIANT_CRYSTAL.get())).text("seraphic_resistance").text("armor_resistance.total", ElementalArmorItem.percent(resistance));
-        for (SeraphicArmorItem piece : pieces) {
-            String id = "seraphic_" + piece.getType().getName();
-            Entry entry = add(category, id, piece.getDescription(), Icon.of(piece)).with(row(piece)).text("seraphic_piece." + piece.getType().getName())
+        entry(category, name + "_about", Icon.of(ModItems.ANCIENT_GRIMOIRE.get())).with(row(pieces)).text(name + "_about").text(name + "_about.use").text(name + "_about.craft")
+                .with(link(crystal)).with(link(materials)).with(link(place));
+        entry(category, name + "_resistance", Icon.of(pieces[0].getMaterial().getRepairIngredient().getItems()[0].getItem())).text(name + "_resistance").text("armor_resistance.total", ElementalArmorItem.percent(resistance));
+        for (AttunedArmorItem piece : pieces) {
+            String id = name + "_" + piece.getType().getName();
+            Entry entry = add(category, id, piece.getDescription(), Icon.of(piece)).with(row(piece)).text(name + "_piece." + piece.getType().getName())
                     .with(new Heading(piece.bonusName())).with(new Text(piece.bonusDescription()))
                     .with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_protection")));
-            protection(entry, piece.getDefense(), piece.getToughness(), piece.getMaterial().getKnockbackResistance(), "light_resistance", piece.resistance());
+            protection(entry, piece.getDefense(), piece.getToughness(), piece.getMaterial().getKnockbackResistance(), resisted, piece.resistance());
             bullet(entry, Component.translatable("grimoire.ancientarcana.armor_durability", new ItemStack(piece).getMaxDamage()));
-            crafted(entry, id).with(link("seraphic_set"));
+            crafted(entry, id).with(link(name + "_set"));
         }
-        Entry set = entry(category, "seraphic_set", Icon.of(Items.NETHER_STAR)).with(row(pieces)).text("armor_set").with(new PageBreak()).with(new Heading(SeraphicArmorItem.setName()));
-        SeraphicArmorItem.setBonuses().forEach(bonus -> set.with(new Text(bonus)));
+        Entry set = entry(category, name + "_set", Icon.of(Items.NETHER_STAR)).with(row(pieces)).text("armor_set").with(new PageBreak()).with(new Heading(pieces[0].setName()));
+        pieces[0].setBonuses().forEach(bonus -> set.with(new Text(bonus)));
         set.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_set.total")));
-        protection(set, defense, toughness, knockback, "light_resistance", resistance);
+        protection(set, defense, toughness, knockback, resisted, resistance);
         set.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_set.magic")));
-        bullet(set, Component.translatable("grimoire.ancientarcana.seraphic_set.power",
-                ElementalArmorItem.percent(AAConfig.armorValue("seraphic_helmet_light_power") + AAConfig.armorValue("seraphic_set_light_power"))));
-        bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.mana", Ui.number(AAConfig.armorValue("seraphic_leggings_max_mana")), ElementalArmorItem.percent("seraphic_set_mana_regen")));
-        bullet(set, Component.translatable("grimoire.ancientarcana.seraphic_set.cooldown", ElementalArmorItem.percent("seraphic_set_cooldown_recovery")));
-        bullet(set, ModItems.SERAPHIC_ARMOR.get(ArmorItem.Type.BOOTS).get().bonusDescription());
+        bullet(set, Component.translatable("grimoire.ancientarcana." + name + "_set.power", ElementalArmorItem.percent(pieces[0].totalPower())));
+        bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.mana", Ui.number(pieces[0].value("leggings_max_mana")), ElementalArmorItem.percent(pieces[0].value("set_mana_regen"))));
+        bullet(set, Component.translatable("grimoire.ancientarcana." + name + "_set.cooldown", ElementalArmorItem.percent(pieces[0].value("set_cooldown_recovery"))));
+        for (AttunedArmorItem piece : pieces) if (piece.getType() == ArmorItem.Type.BOOTS) bullet(set, piece.bonusDescription());
     }
 
     private static void piece(Category category, ElementalArmorItem piece) {

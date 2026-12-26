@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ancientarcana:soul_crystal" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:dark_essence" },
+    { "item": "ancientarcana:cursed_bone" },
+    { "item": "ancientarcana:cursed_bone" },
+    { "item": "ancientarcana:soul_shard" },
+    { "item": "minecraft:golden_apple" }
+  ],
+  "result": { "item": "ancientarcana:necrotic_offering" }
+}

@@ -1,6 +1,9 @@
 package com.ancientarcana.client;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.client.model.CryptModel;
+import com.ancientarcana.entity.DarkBolt;
+import com.ancientarcana.entity.LightBolt;
 import com.ancientarcana.client.model.ConstructModel;
 import com.ancientarcana.client.model.SanctuaryModel;
 import com.ancientarcana.client.model.SpiritModel;
@@ -89,13 +92,21 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.GUARDIAN.get(), c -> new ConstructRenderer<>(c, ConstructModel.GUARDIAN, 1, 0.5f));
         event.registerEntityRenderer(ModEntities.GOLEM.get(), c -> new ConstructRenderer<>(c, ConstructModel.GOLEM, 1.1f, 0.9f));
         event.registerEntityRenderer(ModEntities.PRIMORDIAL.get(), c -> new ConstructRenderer<>(c, ConstructModel.PRIMORDIAL, 1.6f, 1.4f));
-        event.registerEntityRenderer(ModEntities.LIGHT_BOLT.get(), LightBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHT_BOLT.get(), c -> new OrbRenderer<>(c, "light_bolt", LightBolt::isLance));
         event.registerEntityRenderer(ModEntities.RADIANT_SPIRIT.get(), SpiritRenderer::new);
         event.registerEntityRenderer(ModEntities.FALLEN_GUARDIAN.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.GUARDIAN, 1, 0.5f));
         event.registerEntityRenderer(ModEntities.CATHEDRAL_SENTINEL.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.SENTINEL, 1.05f, 0.8f));
         event.registerEntityRenderer(ModEntities.LOST_ACOLYTE.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.ACOLYTE, 1, 0.5f));
         event.registerEntityRenderer(ModEntities.FALLEN_ARCHANGEL.get(), c -> new SanctuaryMobRenderer<>(c, SanctuaryModel.ARCHANGEL, 1.35f, 0.8f));
+        event.registerEntityRenderer(ModEntities.DARK_BOLT.get(), c -> new OrbRenderer<>(c, "dark_bolt", DarkBolt::isLarge));
+        event.registerEntityRenderer(ModEntities.RESTLESS_SOUL.get(), c -> new CryptMobRenderer<>(c, CryptModel.SOUL, 1, 0.3f));
+        event.registerEntityRenderer(ModEntities.CRYPT_KNIGHT.get(), c -> new CryptMobRenderer<>(c, CryptModel.KNIGHT, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.SPECTRAL_WARRIOR.get(), c -> new CryptMobRenderer<>(c, CryptModel.KNIGHT, 0.95f, 0.3f));
+        event.registerEntityRenderer(ModEntities.GRAVE_STALKER.get(), c -> new CryptMobRenderer<>(c, CryptModel.STALKER, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.BONE_COLOSSUS.get(), c -> new CryptMobRenderer<>(c, CryptModel.COLOSSUS, 1.15f, 0.9f));
+        event.registerEntityRenderer(ModEntities.ANCIENT_LICH.get(), c -> new CryptMobRenderer<>(c, CryptModel.LICH, 1.2f, 0.7f));
         event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.SARCOPHAGUS_ENTITY.get(), SarcophagusRenderer::new);
     }
 
     @SubscribeEvent
@@ -109,10 +120,17 @@ public final class ClientSetup {
         event.registerLayerDefinition(SanctuaryModel.SENTINEL, SanctuaryModel::sentinel);
         event.registerLayerDefinition(SanctuaryModel.ACOLYTE, SanctuaryModel::acolyte);
         event.registerLayerDefinition(SanctuaryModel.ARCHANGEL, SanctuaryModel::archangel);
+        event.registerLayerDefinition(CryptModel.SOUL, CryptModel::soul);
+        event.registerLayerDefinition(CryptModel.KNIGHT, CryptModel::knight);
+        event.registerLayerDefinition(CryptModel.STALKER, CryptModel::stalker);
+        event.registerLayerDefinition(CryptModel.COLOSSUS, CryptModel::colossus);
+        event.registerLayerDefinition(CryptModel.LICH, CryptModel::lich);
     }
 
     @SubscribeEvent
     public static void models(ModelEvent.RegisterAdditional event) {
         event.register(ScriptoriumRenderer.BOOK);
+        event.register(SarcophagusRenderer.FUNERARY);
+        event.register(SarcophagusRenderer.ANCIENT);
     }
 }

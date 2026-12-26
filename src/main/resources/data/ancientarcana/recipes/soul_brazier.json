@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "ancientarcana:necrotic_stone_bricks" },
+    { "item": "minecraft:soul_torch" },
+    { "item": "ancientarcana:dark_essence" }
+  ],
+  "result": { "item": "ancientarcana:soul_brazier" }
+}

@@ -1,5 +1,6 @@
 package com.ancientarcana.spell.darkness;
 
+import com.ancientarcana.entity.AncientLich;
 import com.ancientarcana.magic.SpellEngine;
 import com.ancientarcana.magic.SpellFx;
 import com.ancientarcana.magic.Targeting;
@@ -40,6 +41,7 @@ public final class LifeDrainSpell extends Spell {
             Targeting.hurt(caster, element(), target, ctx.powered("damage_per_pulse"));
             float drained = Math.max(0, before - target.getHealth());
             caster.heal(drained * (float) ctx.param("heal_fraction"));
+            if (drained > 0 && target instanceof AncientLich lich) lich.crackWard();
         }
         if (ticks % 2 == 0) {
             SpellFx.line(ctx.level(), DustParticleOptions.REDSTONE, target.getBoundingBox().getCenter(), ctx.eye().add(0, -0.5, 0).add(ctx.look().scale(0.5)), 0.35);

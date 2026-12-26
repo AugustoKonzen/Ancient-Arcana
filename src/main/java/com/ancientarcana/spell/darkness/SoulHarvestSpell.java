@@ -1,5 +1,7 @@
 package com.ancientarcana.spell.darkness;
 
+import com.ancientarcana.entity.DarkCreature;
+import com.ancientarcana.entity.SpectralWarrior;
 import com.ancientarcana.magic.Hostility;
 import com.ancientarcana.magic.MagicCapability;
 import com.ancientarcana.magic.MagicStats;
@@ -37,7 +39,7 @@ public final class SoulHarvestSpell extends Spell {
         ServerPlayer caster = ctx.caster();
         double radius = ctx.ranged("range");
         for (LivingEntity target : ctx.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius),
-                e -> e.distanceTo(caster) <= radius && Targeting.canHarm(caster, e) && Hostility.isEnemyOf(e, caster))) {
+                e -> e.distanceTo(caster) <= radius && Targeting.canHarm(caster, e) && Hostility.isEnemyOf(e, caster) && !isSoulless(e))) {
             target.getPersistentData().putUUID(OWNER, caster.getUUID());
             target.getPersistentData().putFloat(MANA, ctx.powered("mana_per_soul"));
             target.addEffect(new MobEffectInstance(ModEffects.SOUL_MARK.get(), ctx.ticks("duration_seconds"), 0, false, true, true), caster);
@@ -48,6 +50,9 @@ public final class SoulHarvestSpell extends Spell {
         SpellFx.sound(ctx.level(), caster.position(), SoundEvents.SOUL_ESCAPE, 3, 0.7f);
         return true;
     }
+
+    /** Creatures called for a moment have no soul to give, or they could be called for it. */
+    private static boolean isSoulless(LivingEntity entity) { return entity instanceof SpectralWarrior || entity instanceof DarkCreature creature && creature.isSpectral(); }
 
     /** Releases the soul of a dying marked entity. The mark is erased, so it can only pay once. */
     public static void harvest(LivingEntity dead) {

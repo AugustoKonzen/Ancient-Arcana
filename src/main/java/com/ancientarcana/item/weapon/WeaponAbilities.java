@@ -39,7 +39,7 @@ public final class WeaponAbilities {
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof ActiveAbility item) || !player.isAlive() || player.isSpectator()) return false;
         // The off hand is of no use to a two-handed weapon.
-        if (hand == InteractionHand.OFF_HAND && (player.getMainHandItem().getItem() instanceof JudgementItem || !(item instanceof AegisOfDawnItem))) return false;
+        if (hand == InteractionHand.OFF_HAND && (AbilityWeaponItem.isTwoHanded(player.getMainHandItem()) || !(item instanceof AegisOfDawnItem))) return false;
         PlayerMagic magic = MagicCapability.get(player);
         if (magic.dash != null) return false;
         boolean creative = player.getAbilities().instabuild;
@@ -63,6 +63,8 @@ public final class WeaponAbilities {
 
     /** Damage of an ability of Light; blows with the weapon do not grow with magic. */
     static float lightDamage(Player player, double base) { return (float) (base * MagicStats.powerMultiplier(player, School.LIGHT, Element.LIGHT)); }
+    /** The same for those of Darkness. */
+    static float darkDamage(Player player, double base) { return (float) (base * MagicStats.powerMultiplier(player, School.DARKNESS, Element.DARKNESS)); }
 
     /** The player, their creatures, and the team if there is one. */
     public static boolean isAlly(Player player, LivingEntity entity) {

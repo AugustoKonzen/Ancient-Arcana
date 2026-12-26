@@ -1,0 +1,4 @@
+{ "variants": {
+  "lit=true": { "model": "ancientarcana:block/soul_brazier" },
+  "lit=false": { "model": "ancientarcana:block/soul_brazier_unlit" }
+} }

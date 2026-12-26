@@ -3,6 +3,7 @@ package com.ancientarcana.client;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.client.screen.SpellMenuScreen;
 import com.ancientarcana.item.weapon.DawncallerItem;
+import com.ancientarcana.item.weapon.LichStaffItem;
 import com.ancientarcana.magic.CastingFocus;
 import com.ancientarcana.magic.MagicCapability;
 import com.ancientarcana.network.AbilityPacket;
@@ -96,7 +97,7 @@ public final class ClientEvents {
     private static boolean shouldCast(Minecraft mc, LocalPlayer player) {
         if (!CastingFocus.canCast(player) || player.isHandsBusy() || MagicCapability.get(player).selected() == null) return false;
         // Sneaking leaves the button to the ability of the staff.
-        if (sharesUseKey(mc) && player.isSecondaryUseActive() && player.getMainHandItem().getItem() instanceof DawncallerItem) return false;
+        if (sharesUseKey(mc) && player.isSecondaryUseActive() && (player.getMainHandItem().getItem() instanceof DawncallerItem || player.getMainHandItem().getItem() instanceof LichStaffItem)) return false;
         return !sharesUseKey(mc) || !targetsInteraction(mc, player);
     }
 

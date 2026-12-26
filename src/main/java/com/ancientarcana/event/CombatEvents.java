@@ -3,12 +3,16 @@ package com.ancientarcana.event;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.effect.CorruptionEffect;
 import com.ancientarcana.effect.CurseEffect;
+import com.ancientarcana.effect.SoulFrailtyEffect;
 import com.ancientarcana.enchantment.Decapitation;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.entity.RaisedMinion;
 import com.ancientarcana.item.armor.ElementalArmorItem;
+import com.ancientarcana.item.armor.NecromancerArmorItem;
 import com.ancientarcana.item.armor.SeraphicArmorItem;
 import com.ancientarcana.item.weapon.AegisOfDawnItem;
+import com.ancientarcana.item.weapon.DarkWeaponItem;
+import com.ancientarcana.item.weapon.GravetideItem;
 import com.ancientarcana.item.weapon.SunbladeItem;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.ModAttributes;
@@ -25,6 +29,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -64,7 +69,23 @@ public final class CombatEvents {
         double resistance = 0;
         if (event.getSource().is(ModTags.ELEMENTAL_DAMAGE)) resistance = ModAttributes.elementalResistance(event.getEntity());
         else if (event.getSource().is(ModTags.LIGHT_DAMAGE)) resistance = ModAttributes.lightResistance(event.getEntity());
+        else if (event.getSource().is(ModTags.DARKNESS_DAMAGE)) resistance = ModAttributes.darknessResistance(event.getEntity());
         if (resistance != 0) event.setAmount((float) (event.getAmount() * (1 - resistance)));
+    }
+
+    /** What the Ancient Lich leaves on the soul. */
+    @SubscribeEvent
+    public static void openFrailSouls(LivingHurtEvent event) {
+        MobEffectInstance frailty = event.getEntity().getEffect(ModEffects.SOUL_FRAILTY.get());
+        if (frailty != null && event.getSource().is(ModTags.DARKNESS_DAMAGE)) event.setAmount(event.getAmount() * SoulFrailtyEffect.damageMultiplier(frailty.getAmplifier()));
+    }
+
+    /** Gravetide, only for charged blows given with it to the cursed. */
+    @SubscribeEvent
+    public static void judgeCursed(LivingHurtEvent event) {
+        if (!event.getSource().is(DamageTypes.PLAYER_ATTACK) || !(event.getSource().getDirectEntity() instanceof Player player)) return;
+        if (!(player.getMainHandItem().getItem() instanceof GravetideItem) || !DarkWeaponItem.isCharged(player) || !event.getEntity().hasEffect(ModEffects.CURSE.get())) return;
+        event.setAmount((float) (event.getAmount() * (1 + AAConfig.weaponValue("gravetide_curse_bonus"))));
     }
 
     /** The Sunblade, only for the blows given with it. */
@@ -151,11 +172,12 @@ public final class CombatEvents {
         event.setCanceled(true);
     }
 
-    /** Elemental Agility and its counterpart. */
+    /** Elemental Agility and its counterparts. */
     @SubscribeEvent
     public static void softenFall(LivingFallEvent event) {
         String bonus = ElementalArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "boots_fall_damage_reduction"
-                : SeraphicArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "seraphic_boots_fall_damage_reduction" : null;
+                : SeraphicArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "seraphic_boots_fall_damage_reduction"
+                : NecromancerArmorItem.isWearing(event.getEntity(), ArmorItem.Type.BOOTS) ? "necromancer_boots_fall_damage_reduction" : null;
         if (bonus == null) return;
         event.setDamageMultiplier((float) (event.getDamageMultiplier() * Math.max(0, 1 - AAConfig.armorValue(bonus))));
     }

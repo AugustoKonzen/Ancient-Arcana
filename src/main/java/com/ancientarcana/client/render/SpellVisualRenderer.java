@@ -22,6 +22,9 @@ import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 public final class SpellVisualRenderer extends EntityRenderer<SpellVisual> {
     private static final ResourceLocation CIRCLE = AncientArcana.id("textures/entity/summoning_circle.png");
     private static final ResourceLocation HALO = AncientArcana.id("textures/entity/radiant_circle.png");
+    private static final ResourceLocation RIFT = AncientArcana.id("textures/entity/soul_circle.png");
+    private static final ResourceLocation HAND = AncientArcana.id("textures/entity/spectral_hand.png");
+    private static final int HANDS = 16;
     private static final float[] LIGHT = {1, 0.88f, 0.5f};
     private static final BlockState SPIKE = Blocks.POINTED_DRIPSTONE.defaultBlockState();
     private final BlockRenderDispatcher blocks;
@@ -52,13 +55,26 @@ public final class SpellVisualRenderer extends EntityRenderer<SpellVisual> {
                 pose.translate(-0.5, 0, -0.5);
                 blocks.renderSingleBlock(Blocks.ICE.defaultBlockState(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
             }
-            case CIRCLE, HALO -> {
+            case CIRCLE, HALO, RIFT -> {
                 float shown = Mth.clamp(Math.min(age / 8, left / 8), 0, 1);
                 pose.translate(0, 0.03, 0);
                 pose.mulPose(Axis.YP.rotationDegrees(age * 4));
                 pose.mulPose(Axis.XP.rotationDegrees(-90));
                 pose.scale(width * shown, width * shown, 1);
                 Quads.square(pose, buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity))), 0xF000F0, (int) (255 * shown));
+            }
+            case HANDS -> {
+                // Spread evenly over the circle; they come out and sink again.
+                float shown = Mth.clamp(Math.min(age / 3, left / 5), 0, 1);
+                for (int i = 0; i < HANDS; i++) {
+                    float angle = i * 2.4f, r = width / 2 * 0.92f * Mth.sqrt((i + 0.5f) / HANDS);
+                    pose.pushPose();
+                    pose.translate(Mth.cos(angle) * r, (shown - 0.5f) * 1.5f, Mth.sin(angle) * r);
+                    pose.mulPose(Axis.YP.rotation(angle));
+                    pose.scale(1, 1.5f, 1);
+                    Quads.square(pose, buffers.getBuffer(RenderType.entityTranslucent(HAND)), 0xF000F0, 230);
+                    pose.popPose();
+                }
             }
             case PILLAR -> {
                 float shown = Mth.clamp(Math.min(age / 2, left / 6), 0, 1);
@@ -80,7 +96,14 @@ public final class SpellVisualRenderer extends EntityRenderer<SpellVisual> {
         pose.popPose();
     }
 
-    @Override public ResourceLocation getTextureLocation(SpellVisual entity) { return entity.kind() == SpellVisual.Kind.HALO ? HALO : CIRCLE; }
+    @Override public ResourceLocation getTextureLocation(SpellVisual entity) {
+        return switch (entity.kind()) {
+            case HALO -> HALO;
+            case RIFT -> RIFT;
+            case HANDS -> HAND;
+            default -> CIRCLE;
+        };
+    }
 
     /** Columns are much taller than the entity. */
     @Override public boolean shouldRender(SpellVisual entity, Frustum frustum, double x, double y, double z) { return entity.kind() == SpellVisual.Kind.PILLAR || super.shouldRender(entity, frustum, x, y, z); }

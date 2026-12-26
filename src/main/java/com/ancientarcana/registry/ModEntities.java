@@ -55,6 +55,17 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<LostAcolyte>> LOST_ACOLYTE = monster("lost_acolyte", LostAcolyte::new, 0.6f, 1.95f);
     public static final RegistryObject<EntityType<FallenArchangel>> FALLEN_ARCHANGEL = monster("fallen_archangel", FallenArchangel::new, 1.1f, 3.1f);
 
+    // --- Forgotten Crypt
+
+    public static final RegistryObject<EntityType<DarkBolt>> DARK_BOLT = projectile("dark_bolt", DarkBolt::new);
+    public static final RegistryObject<EntityType<RestlessSoul>> RESTLESS_SOUL = monster("restless_soul", RestlessSoul::new, 0.6f, 1.5f);
+    public static final RegistryObject<EntityType<CryptKnight>> CRYPT_KNIGHT = monster("crypt_knight", CryptKnight::new, 0.7f, 2);
+    public static final RegistryObject<EntityType<GraveStalker>> GRAVE_STALKER = monster("grave_stalker", GraveStalker::new, 0.6f, 1.8f);
+    public static final RegistryObject<EntityType<BoneColossus>> BONE_COLOSSUS = monster("bone_colossus", BoneColossus::new, 1.4f, 2.9f);
+    public static final RegistryObject<EntityType<AncientLich>> ANCIENT_LICH = monster("ancient_lich", AncientLich::new, 0.9f, 2.9f);
+    public static final RegistryObject<EntityType<SpectralWarrior>> SPECTRAL_WARRIOR = ENTITIES.register("spectral_warrior",
+            () -> EntityType.Builder.<SpectralWarrior>of(SpectralWarrior::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(8).build("spectral_warrior"));
+
     static {
         for (Affinity a : Affinity.values()) {
             WISPS.put(a, ENTITIES.register(a.wisp + "_wisp", () -> {
@@ -89,5 +100,11 @@ public final class ModEntities {
         event.put(CATHEDRAL_SENTINEL.get(), CathedralSentinel.createAttributes().build());
         event.put(LOST_ACOLYTE.get(), LostAcolyte.createAttributes().build());
         event.put(FALLEN_ARCHANGEL.get(), FallenArchangel.createAttributes().build());
+        event.put(RESTLESS_SOUL.get(), RestlessSoul.createAttributes().build());
+        event.put(CRYPT_KNIGHT.get(), CryptKnight.createAttributes().build());
+        event.put(GRAVE_STALKER.get(), GraveStalker.createAttributes().build());
+        event.put(BONE_COLOSSUS.get(), BoneColossus.createAttributes().build());
+        event.put(ANCIENT_LICH.get(), AncientLich.createAttributes().build());
+        event.put(SPECTRAL_WARRIOR.get(), SpectralWarrior.createAttributes().build());
     }
 }

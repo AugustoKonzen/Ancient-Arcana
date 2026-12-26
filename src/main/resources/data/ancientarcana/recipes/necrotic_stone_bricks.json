@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    { "item": "ancientarcana:necrotic_stone" },
+    { "item": "ancientarcana:necrotic_stone" },
+    { "item": "ancientarcana:necrotic_stone" },
+    { "item": "ancientarcana:necrotic_stone" }
+  ],
+  "result": { "item": "ancientarcana:necrotic_stone_bricks", "count": 4 }
+}

@@ -105,8 +105,35 @@ public final class TempleTests {
 
     static boolean grounded(ServerLevel level, BlockPos pos) { return !free(level, pos.below()) || level.getBlockState(pos).is(Blocks.LADDER) || level.getBlockState(pos.below()).is(Blocks.LADDER); }
 
+    /** The light is computed on another thread, and the ticks of a test do not wait for it. */
+    static void awaitShade(ServerLevel level, BlockPos indoors) {
+        var engine = level.getChunkSource().getLightEngine();
+        for (int i = 0; i < 4000 && level.canSeeSky(indoors); i++) {
+            engine.tryScheduleUpdate();
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
     static boolean near(Set<BlockPos> reached, BlockPos target) {
         return BlockPos.betweenClosedStream(target.offset(-2, -2, -2), target.offset(2, 1, 2)).anyMatch(reached::contains);
+    }
+
+    private static final net.minecraft.server.level.TicketType<ChunkPos> HOLD = net.minecraft.server.level.TicketType.create("ancientarcana_test", java.util.Comparator.comparingLong(ChunkPos::toLong));
+
+    /** Chunks that hold a building, kept loaded with everything in them, or let go. */
+    static List<ChunkPos> hold(ServerLevel level, AABB area, boolean held) {
+        List<ChunkPos> chunks = new ArrayList<>(ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(area.minX, 0, area.minZ)), new ChunkPos(BlockPos.containing(area.maxX, 0, area.maxZ))).toList());
+        for (ChunkPos chunk : chunks) {
+            if (held) level.getChunkSource().addRegionTicket(HOLD, chunk, 2, chunk);
+            else level.getChunkSource().removeRegionTicket(HOLD, chunk, 2, chunk);
+        }
+        // Until then creatures put in them are not found.
+        while (held && !chunks.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getMiddleBlockPosition(0)))) if (!level.getChunkSource().pollTask()) Thread.onSpinWait();
+        return chunks;
     }
 
     private static AABB build(ServerLevel level, TempleLayout layout, List<BoundingBox> parts) {
@@ -117,7 +144,7 @@ public final class TempleTests {
             all = all == null ? AABB.of(box) : all.minmax(AABB.of(box));
         }
         // Chunk by chunk, as in the world, so that a dependency between chunks would show.
-        List<ChunkPos> chunks = new ArrayList<>(ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(all.minX, 0, all.minZ)), new ChunkPos(BlockPos.containing(all.maxX, 0, all.maxZ))).toList());
+        List<ChunkPos> chunks = hold(level, all, true);
         java.util.Collections.shuffle(chunks, new java.util.Random(layout.seed()));
         for (ChunkPos chunk : chunks) {
             BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
@@ -176,6 +203,7 @@ public final class TempleTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
             }
             level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+            hold(level, area.inflate(-2), false);
         }
         helper.succeed();
     }
@@ -549,9 +577,9 @@ public final class TempleTests {
         helper.onEachTick(() -> {
             // From full health to almost none, for longer than the boss takes to forget
             int tick = ++ticks[0];
-            if (tick < 5 || tick > 400) return;
+            if (tick < 20 || tick > 400) return; // until the boss is known to the player
             float health = boss.getMaxHealth() * (1 - tick / 401f);
-            check(tick == 5 || boss.getHealth() <= health + 2, "It healed in the middle of the fight");
+            check(tick == 20 || boss.getHealth() <= health + 2, "It healed in the middle of the fight");
             boss.setHealth(health);
             check(boss.getTarget() == null && boss.showsBarTo(player), "The bar vanished at " + health + " after " + tick + " ticks");
         });
