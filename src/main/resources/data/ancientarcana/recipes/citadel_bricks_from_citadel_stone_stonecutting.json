@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "ancientarcana:citadel_stone" },
+  "result": "ancientarcana:citadel_bricks",
+  "count": 1
+}

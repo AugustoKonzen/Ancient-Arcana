@@ -3,6 +3,10 @@ package com.ancientarcana.registry;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.beyond.ReturnSigilItem;
 import com.ancientarcana.elemental.Affinity;
+import com.ancientarcana.item.OfferingItem;
+import com.ancientarcana.item.armor.ArcaneArmorItem;
+import com.ancientarcana.item.weapon.ArcaneBladeItem;
+import com.ancientarcana.item.weapon.GodslayerItem;
 import com.ancientarcana.item.AncientGrimoireItem;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.item.PrimordialOfferingItem;
@@ -137,6 +141,22 @@ public final class ModItems {
     public static final RegistryObject<AstralBoatItem> ASTRAL_BOAT = ITEMS.register("astral_boat", () -> new AstralBoatItem(false, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<AstralBoatItem> ASTRAL_CHEST_BOAT = ITEMS.register("astral_chest_boat", () -> new AstralBoatItem(true, new Item.Properties().stacksTo(1)));
 
+    // --- Arcane Citadel
+    public static final RegistryObject<Item> ARCANE_ESSENCE = material("arcane_essence", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> CITADEL_FRAGMENT = material("citadel_fragment", Rarity.RARE);
+    public static final RegistryObject<Item> RIFT_CRYSTAL = material("rift_crystal", Rarity.RARE);
+    public static final RegistryObject<Item> CONVERGENT_ALLOY = material("convergent_alloy", Rarity.EPIC);
+    /** Brings The First Arcanist back at the throne of its citadel. */
+    public static final RegistryObject<OfferingItem> ARCANIST_OFFERING = ITEMS.register("arcanist_offering", () -> new OfferingItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    /** Proof of victory over The First Arcanist, and what every supreme piece is made around. */
+    public static final RegistryObject<Item> HEART_OF_THE_FIRST_ARCANIST = shining("heart_of_the_first_arcanist", 64);
+    public static final RegistryObject<Item> TRANSCENDENT_MATRIX = shining("transcendent_matrix", 64);
+    public static final RegistryObject<ArcaneBladeItem> ARCANIUM_BLADE = ITEMS.register("arcanium_blade", () -> new ArcaneBladeItem(() -> ARCANIUM_INGOT.get(), "arcanium_blade", "arcane_slash", 13, 1.6f, 2900, weapon()));
+    public static final RegistryObject<ArcaneBladeItem> AETHERIUM_BLADE = ITEMS.register("aetherium_blade", () -> new ArcaneBladeItem(() -> AETHERIUM_INGOT.get(), "aetherium_blade", "rift_strike", 20, 1.4f, 3800, weapon()));
+    public static final RegistryObject<GodslayerItem> GODSLAYER = ITEMS.register("godslayer", () -> new GodslayerItem(new Item.Properties().rarity(LEGENDARY).fireResistant()));
+    /** Arcanium, Aetherium and Transcendent Armor, each one from head to feet. */
+    public static final Map<ArcaneArmorItem.Tier, Map<ArmorItem.Type, RegistryObject<ArcaneArmorItem>>> ARCANE_ARMOR = new EnumMap<>(ArcaneArmorItem.Tier.class);
+
     /** Items without special behaviour, in the order of the creative tab. */
     private static final List<RegistryObject<? extends Item>> TEMPLE = new ArrayList<>();
 
@@ -195,6 +215,22 @@ public final class ModItems {
         TEMPLE.add(ITEMS.register("astral_sign", () -> new SignItem(new Item.Properties().stacksTo(16), BeyondBlocks.ASTRAL_SIGN.get(), BeyondBlocks.ASTRAL_WALL_SIGN.get())));
         TEMPLE.add(ITEMS.register("astral_hanging_sign", () -> new HangingSignItem(BeyondBlocks.ASTRAL_HANGING_SIGN.get(), BeyondBlocks.ASTRAL_WALL_HANGING_SIGN.get(), new Item.Properties().stacksTo(16))));
         TEMPLE.addAll(List.of(ASTRAL_BOAT, ASTRAL_CHEST_BOAT));
+
+        TEMPLE.addAll(List.of(ARCANE_ESSENCE, CITADEL_FRAGMENT, RIFT_CRYSTAL, CONVERGENT_ALLOY, ARCANIST_OFFERING, HEART_OF_THE_FIRST_ARCANIST, TRANSCENDENT_MATRIX, ARCANIUM_BLADE, AETHERIUM_BLADE, GODSLAYER));
+        for (ArcaneArmorItem.Tier tier : ArcaneArmorItem.Tier.values()) {
+            Map<ArmorItem.Type, RegistryObject<ArcaneArmorItem>> set = new EnumMap<>(ArmorItem.Type.class);
+            for (ArmorItem.Type type : ArmorItem.Type.values()) {
+                set.put(type, ITEMS.register(tier.id() + "_" + type.getName(), () -> new ArcaneArmorItem(tier, type, new Item.Properties().rarity(tier == ArcaneArmorItem.Tier.TRANSCENDENT ? LEGENDARY : Rarity.EPIC).fireResistant())));
+            }
+            ARCANE_ARMOR.put(tier, set);
+            TEMPLE.addAll(set.values());
+        }
+        CitadelBlocks.WITH_ITEM.forEach(ModItems::block);
+        egg("rift_wraith", ModEntities.RIFT_WRAITH, 0x1B1240, 0xB77BFF);
+        egg("astral_sentinel", ModEntities.ASTRAL_SENTINEL, 0x2B3658, 0x8FD0FF);
+        egg("convergence_mage", ModEntities.CONVERGENCE_MAGE, 0x2A1F3D, 0xF2C65A);
+        egg("arcane_colossus", ModEntities.ARCANE_COLOSSUS, 0x39435F, 0x7FE0FF);
+        egg("the_first_arcanist", ModEntities.FIRST_ARCANIST, 0x0B0A12, 0xE6F4FF);
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -217,8 +253,10 @@ public final class ModItems {
     }
 
     /** Shines like something enchanted. */
-    private static RegistryObject<Item> core(String name) {
-        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(16).rarity(LEGENDARY).fireResistant()) {
+    private static RegistryObject<Item> core(String name) { return shining(name, 16); }
+
+    private static RegistryObject<Item> shining(String name, int stack) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(stack).rarity(LEGENDARY).fireResistant()) {
             @Override public boolean isFoil(ItemStack stack) { return true; }
         });
     }

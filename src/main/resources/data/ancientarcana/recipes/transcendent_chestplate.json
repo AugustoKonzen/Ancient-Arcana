@@ -1,0 +1,17 @@
+{
+  "type": "ancientarcana:transcend",
+  "category": "equipment",
+  "base": { "item": "ancientarcana:aetherium_chestplate" },
+  "ingredients": [
+    { "item": "ancientarcana:aetherium_chestplate" },
+    { "item": "ancientarcana:elemental_chestplate" },
+    { "item": "ancientarcana:seraphic_chestplate" },
+    { "item": "ancientarcana:necromancer_chestplate" },
+    { "item": "ancientarcana:transcendent_matrix" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "minecraft:nether_star" },
+    { "item": "ancientarcana:rift_crystal" }
+  ],
+  "result": { "item": "ancientarcana:transcendent_chestplate" }
+}

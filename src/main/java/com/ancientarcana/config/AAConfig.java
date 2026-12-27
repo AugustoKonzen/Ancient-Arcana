@@ -44,6 +44,10 @@ public final class AAConfig {
     public static ForgeConfigSpec.DoubleValue CRYPT_DENSITY;
     public static ForgeConfigSpec.IntValue CRYPT_SPAWN_LIMIT;
 
+    public static ForgeConfigSpec.DoubleValue ARCANE_CREATURE_POWER;
+    public static ForgeConfigSpec.DoubleValue ARCANIST_POWER;
+    public static ForgeConfigSpec.IntValue ARCANIST_RESERVE;
+    public static ForgeConfigSpec.DoubleValue CITADEL_DENSITY;
     private static ForgeConfigSpec SPEC;
 
     private AAConfig() {}
@@ -147,6 +151,26 @@ public final class AAConfig {
         weapon(b, "grave_legion_health", 20);
         weapon(b, "grave_legion_damage", 6);
         b.pop();
+        b.comment("Weapons of the Arcane Beyond. The two abilities of the Godslayer have fixed costs, cooldowns and damage: nothing the player wears changes them.").push("arcane");
+        weapon(b, "arcanium_blade_spell_power", 0.10);
+        ability(b, "arcane_slash", 130, 10);
+        weapon(b, "arcane_slash_range", 8);
+        weapon(b, "arcane_slash_width", 3);
+        weapon(b, "arcane_slash_damage", 28);
+        weapon(b, "aetherium_blade_spell_power", 0.15);
+        ability(b, "rift_strike", 200, 14);
+        weapon(b, "rift_strike_range", 15);
+        weapon(b, "rift_strike_width", 5);
+        weapon(b, "rift_strike_damage", 45);
+        weapon(b, "godslayer_spell_power", 0.25);
+        weapon(b, "godslayer_armor_penetration", 0.50);
+        ability(b, "annihilation", 1000, 60);
+        weapon(b, "annihilation_preparation_seconds", 3);
+        weapon(b, "annihilation_damage", 300);
+        ability(b, "arcane_judgement", 1000, 300);
+        weapon(b, "arcane_judgement_preparation_seconds", 5);
+        weapon(b, "arcane_judgement_damage", 999);
+        b.pop();
         b.pop();
 
         b.comment("Elemental Armor. Fractions (0.05 = 5%), except leggings_max_mana. Armor points, toughness, knockback resistance and durability are fixed.").push("elemental_armor");
@@ -185,6 +209,32 @@ public final class AAConfig {
         armor(b, "necromancer_set_cooldown_recovery", 0.10);
         b.pop();
 
+        b.comment("Arcanium Armor. It favours no school: spell power, cooldown and Magic Resistance are for all of them.").push("arcanium_armor");
+        arcaneArmor(b, "arcanium", 0.05, 0.05, 75, 0.05, 0.25, 0.05, 0.10, 0.20, 0.10);
+        b.pop();
+        b.comment("Aetherium Armor. The same rules as the Arcanium Armor.").push("aetherium_armor");
+        arcaneArmor(b, "aetherium", 0.075, 0.10, 150, 0.10, 0.40, 0.08, 0.12, 0.35, 0.15);
+        b.pop();
+        b.comment("Transcendent Armor. Unbalanced on purpose: it is what comes after the last battle.",
+                "damage_reduction is for every damage except that of the void and of commands, and at most 0.9; magic_resistance multiplies what is left.").push("transcendent_armor");
+        armor(b, "transcendent_damage_reduction_per_piece", 0.125);
+        armor(b, "transcendent_set_damage_reduction", 0.40);
+        armor(b, "transcendent_magic_resistance_per_piece", 0.15);
+        armor(b, "transcendent_max_health_per_piece", 20);
+        armor(b, "transcendent_max_mana_per_piece", 250);
+        armor(b, "transcendent_spell_power_per_piece", 0.15);
+        armor(b, "transcendent_set_spell_power", 0.40);
+        armor(b, "transcendent_mana_regen_per_piece", 0.25);
+        armor(b, "transcendent_set_mana_regen", 1);
+        armor(b, "transcendent_cooldown_reduction_per_piece", 0.10);
+        armor(b, "transcendent_set_cooldown_reduction", 0.10);
+        armor(b, "transcendent_boots_movement_speed", 0.15);
+        armor(b, "transcendent_boots_fall_damage_reduction", 0.75);
+        armor(b, "transcendent_set_healing_per_second", 4);
+        armor(b, "transcendent_set_ward", 40);
+        armor(b, "transcendent_ward_per_second", 4);
+        armor(b, "transcendent_ward_delay_seconds", 5);
+        b.pop();
         b.comment("Creatures of the Elemental Temple.").push("elemental_creatures");
         CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
         BOSS_AFFINITY_SECONDS = b.comment("Seconds between changes of affinity of The Primordial.").defineInRange("primordial_affinity_seconds", 14, 1, 3600);
@@ -204,6 +254,12 @@ public final class AAConfig {
         CRYPT_SPAWN_LIMIT = b.comment("No more of them appear where this many are already within 24 blocks.").defineInRange("natural_spawn_limit", 6, 0, 100);
         b.pop();
 
+        b.comment("Creatures of The Arcane Beyond and of the Arcane Citadel.").push("arcane_creatures");
+        ARCANE_CREATURE_POWER = b.comment("Multiplies the damage of their projectiles, waves and strikes (not of plain blows).").defineInRange("special_attack_multiplier", 1.0, 0, 100);
+        CITADEL_DENSITY = b.comment("First and only inhabitants of a newly generated citadel: 0.5 is half of them, 2 is twice as many. Fractions are chances.").defineInRange("initial_density", 1.0, 0, 5);
+        ARCANIST_POWER = b.comment("Multiplies every attack of The First Arcanist.").defineInRange("first_arcanist_attack_multiplier", 1.0, 0, 100);
+        ARCANIST_RESERVE = b.comment("Health of each of the two reserves of The First Arcanist, for those that appear from now on. The game allows no more than 1024.").defineInRange("first_arcanist_reserve", 1000, 1, 1024);
+        b.pop();
         b.push("spells");
         for (Spell spell : Spells.all()) {
             b.push(spell.id().getPath());
@@ -237,6 +293,22 @@ public final class AAConfig {
     private static void armor(ForgeConfigSpec.Builder b, String name, double value) {
         ARMOR.put(name, b.defineInRange(name, value, 0, 100000));
     }
+
+    /** Bonuses shared by the two armors made before the last battle. */
+    private static void arcaneArmor(ForgeConfigSpec.Builder b, String tier, double resistance, double setResistance, double mana, double speed, double fall, double power, double setPower, double regen, double cooldown) {
+        armor(b, tier + "_magic_resistance_per_piece", resistance);
+        armor(b, tier + "_set_magic_resistance", setResistance);
+        armor(b, tier + "_leggings_max_mana", mana);
+        armor(b, tier + "_boots_movement_speed", speed);
+        armor(b, tier + "_boots_fall_damage_reduction", fall);
+        armor(b, tier + "_helmet_spell_power", power);
+        armor(b, tier + "_set_spell_power", setPower);
+        armor(b, tier + "_set_mana_regen", regen);
+        armor(b, tier + "_set_cooldown_reduction", cooldown);
+    }
+
+    /** For bonuses that only some pieces have. */
+    public static double armorOrZero(String name) { return ARMOR.containsKey(name) ? armorValue(name) : 0; }
 
     /** Safe before any world is loaded, since the attributes and tooltips of items may be asked for at any time. */
     public static double armorValue(String name) {

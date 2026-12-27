@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_column", "textures": { "end": "ancientarcana:block/arcane_spire_top", "side": "ancientarcana:block/arcane_spire_side" } }

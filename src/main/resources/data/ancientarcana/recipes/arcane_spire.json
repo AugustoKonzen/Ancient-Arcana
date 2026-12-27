@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [ { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:arcane_shard" } ],
+  "result": { "item": "ancientarcana:arcane_spire", "count": 2 }
+}

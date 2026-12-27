@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "ancientarcana:block/throne_of_convergence" }, "facing=east": { "model": "ancientarcana:block/throne_of_convergence", "y": 90 }, "facing=south": { "model": "ancientarcana:block/throne_of_convergence", "y": 180 }, "facing=west": { "model": "ancientarcana:block/throne_of_convergence", "y": 270 } } }

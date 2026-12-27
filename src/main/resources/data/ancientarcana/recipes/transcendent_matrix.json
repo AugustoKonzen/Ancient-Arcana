@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:heart_of_the_first_arcanist" }, { "item": "ancientarcana:aetherium_block" }, { "item": "ancientarcana:aetherium_block" }, { "item": "minecraft:nether_star" }, { "item": "ancientarcana:convergent_alloy" }, { "item": "ancientarcana:convergent_alloy" }, { "item": "ancientarcana:rift_crystal" } ],
+  "result": { "item": "ancientarcana:transcendent_matrix", "count": 1 }
+}

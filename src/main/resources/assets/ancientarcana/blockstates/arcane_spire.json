@@ -1,0 +1,1 @@
+{ "variants": { "axis=x": { "model": "ancientarcana:block/arcane_spire", "x": 90, "y": 90 }, "axis=y": { "model": "ancientarcana:block/arcane_spire" }, "axis=z": { "model": "ancientarcana:block/arcane_spire", "x": 90 } } }

@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_leggings" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" }
+  ],
+  "result": { "item": "ancientarcana:arcanium_leggings" }
+}

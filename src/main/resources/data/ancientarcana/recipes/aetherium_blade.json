@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "ancientarcana:arcanium_blade" },
+    { "item": "ancientarcana:aetherium_ingot" },
+    { "item": "ancientarcana:aetherium_ingot" },
+    { "item": "ancientarcana:aetherium_ingot" },
+    { "item": "ancientarcana:convergent_alloy" },
+    { "item": "ancientarcana:convergent_alloy" },
+    { "item": "ancientarcana:rift_crystal" },
+    { "item": "ancientarcana:rift_crystal" }
+  ],
+  "result": { "item": "ancientarcana:aetherium_blade" }
+}

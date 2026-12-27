@@ -17,8 +17,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
 import com.ancientarcana.spell.Spells;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 /** Server-side authority over casting, channeling, regeneration and learning. */
 public final class SpellEngine {
@@ -26,11 +28,39 @@ public final class SpellEngine {
 
     // ------------------------------------------------------------------ casting
 
-    /** The player pressed the cast key. @return true if a spell was cast or a channel started */
-    public static boolean beginCast(ServerPlayer player) {
+    /** The input of the selected spell; those of Quick Cast are the numbers of their slots. */
+    public static final int MAIN = -1;
+    /** More presses than this in one tick are not made by fingers. A few may arrive together when the connection stumbles. */
+    private static final int MOST_PRESSES = 8;
+
+    /** A casting key went down on the client, which only says which one. */
+    public static void press(ServerPlayer player, int input, int session) {
+        if (++MagicCapability.get(player).presses <= MOST_PRESSES) beginCast(player, input, session);
+    }
+
+    /** A casting key went up. Only the press that began a channel ends it, so other keys and late packets do nothing. */
+    public static void release(ServerPlayer player, int input, int session) {
+        PlayerMagic.Channel channel = MagicCapability.get(player).channel;
+        if (channel != null && channel.input == input && channel.session == session) endChannel(player);
+    }
+
+    /** What an input casts now. */
+    @Nullable
+    private static Spell bound(PlayerMagic magic, int input) {
+        return input == MAIN ? magic.selected() : input >= 0 && input < PlayerMagic.QUICK_SLOTS ? magic.quick(input) : null;
+    }
+
+    /** A Quick Cast key does not take the button of "use item", so a raised shield or a meal has to be put away first. */
+    private static boolean isOccupied(ServerPlayer player, int input) { return input != MAIN && player.isUsingItem(); }
+
+    /** Casts the selected spell. */
+    public static boolean beginCast(ServerPlayer player) { return beginCast(player, MAIN, 0); }
+
+    /** Every cast goes through here, whatever asked for it. @return true if a spell was cast or a channel started */
+    public static boolean beginCast(ServerPlayer player, int input, int session) {
         PlayerMagic magic = MagicCapability.get(player);
-        Spell spell = magic.selected();
-        if (spell == null || magic.channel != null || magic.dash != null || !CastingFocus.canCast(player)) return false;
+        Spell spell = bound(magic, input);
+        if (spell == null || magic.channel != null || magic.dash != null || magic.supreme != null || !CastingFocus.canCast(player, spell) || isOccupied(player, input)) return false;
 
         boolean creative = player.getAbilities().instabuild;
         if (!creative) {
@@ -46,7 +76,7 @@ public final class SpellEngine {
         if (!creative && magic.mana() < cost) return fail(player, Component.translatable("message.ancientarcana.no_mana"));
 
         if (spell.isChanneled()) {
-            magic.channel = new PlayerMagic.Channel(spell);
+            magic.channel = new PlayerMagic.Channel(spell, input, session);
             if (!spell.startChannel(ctx)) {
                 magic.channel = null;
                 return false;
@@ -102,10 +132,12 @@ public final class SpellEngine {
         double max = MagicStats.maxMana(player, magic);
         if (magic.isManaUninitialised()) magic.setMana(max);
 
-        dropUnknownSelection(player, magic);
+        magic.presses = 0;
+        dropUnknownSpells(player, magic);
         magic.tickCooldowns();
         if (magic.dash != null) ShadowStepSpell.tickDash(player, magic);
         if (magic.channel != null) tickChannel(player, magic);
+        if (magic.supreme != null) SupremeCasting.tick(player, magic);
         Displacement.tickFlight(player, magic);
         if (magic.fallGuard > 0) {
             magic.fallGuard--;
@@ -126,18 +158,27 @@ public final class SpellEngine {
         }
     }
 
-    /** Creative may select any spell; back in survival or adventure, one that was never learned is deselected. */
-    private static void dropUnknownSelection(ServerPlayer player, PlayerMagic magic) {
+    /** Creative may use any spell; back in survival or adventure, those that were never learned leave the selection and the slots. A channel of theirs ends with them. */
+    private static void dropUnknownSpells(ServerPlayer player, PlayerMagic magic) {
+        boolean everySpell = player.getAbilities().instabuild || player.isSpectator();
         Spell spell = magic.selected();
-        if (spell == null || magic.knows(spell) || player.getAbilities().instabuild || player.isSpectator()) return;
-        endChannel(player);
-        magic.select(null);
+        boolean unknown = spell != null && !everySpell && !magic.knows(spell);
+        if (unknown) magic.select(null);
+        if (magic.dropInvalidQuick(everySpell) || unknown) sync(player);
+    }
+
+    /** Gives a spell to a Quick Cast slot, or empties it with null. @return false if the player may not */
+    public static boolean assignQuick(ServerPlayer player, int slot, @Nullable ResourceLocation id) {
+        Spell spell = Spells.get(id);
+        if (slot < 0 || slot >= PlayerMagic.QUICK_SLOTS || player.isSpectator() || !player.isAlive() || id != null && (spell == null || !available(player).contains(spell))) return false;
+        MagicCapability.get(player).setQuick(slot, spell);
         sync(player);
+        return true;
     }
 
     private static void tickChannel(ServerPlayer player, PlayerMagic magic) {
         PlayerMagic.Channel channel = magic.channel;
-        if (!CastingFocus.canCast(player) || magic.selected() != channel.spell) {
+        if (!CastingFocus.canCast(player, channel.spell) || bound(magic, channel.input) != channel.spell || isOccupied(player, channel.input)) {
             endChannel(player);
             return;
         }

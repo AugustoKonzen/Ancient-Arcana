@@ -1,18 +1,20 @@
 package com.ancientarcana.client;
 
 import com.ancientarcana.AncientArcana;
-import com.ancientarcana.client.model.CryptModel;
-import com.ancientarcana.entity.DarkBolt;
-import com.ancientarcana.entity.LightBolt;
+import com.ancientarcana.client.model.ArcanistModel;
+import com.ancientarcana.client.model.CitadelModel;
 import com.ancientarcana.client.model.ConstructModel;
+import com.ancientarcana.client.model.CryptModel;
 import com.ancientarcana.client.model.SanctuaryModel;
 import com.ancientarcana.client.model.SpiritModel;
 import com.ancientarcana.client.model.WispModel;
 import com.ancientarcana.client.particle.ArcaneParticle;
 import com.ancientarcana.client.render.*;
+import com.ancientarcana.entity.DarkBolt;
+import com.ancientarcana.entity.LightBolt;
+import com.ancientarcana.item.AncientThomeItem;
 import com.ancientarcana.registry.BeyondBlocks;
 import com.ancientarcana.registry.ModBlocks;
-import com.ancientarcana.item.AncientThomeItem;
 import com.ancientarcana.registry.ModEntities;
 import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.registry.ModParticles;
@@ -50,14 +52,21 @@ public final class ClientSetup {
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, CATEGORY);
     public static final KeyMapping ABILITY = new KeyMapping("key.ancientarcana.ability", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
+    /** One for each Quick Cast slot. Which spell each one casts belongs to the character; which key it is, to the player's controls. */
+    public static final KeyMapping[] QUICK_CAST = {quickCast(1, GLFW.GLFW_KEY_Z), quickCast(2, GLFW.GLFW_KEY_X), quickCast(3, GLFW.GLFW_KEY_C)};
 
     private ClientSetup() {}
+
+    private static KeyMapping quickCast(int number, int key) {
+        return new KeyMapping("key.ancientarcana.quick_cast_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
+    }
 
     @SubscribeEvent
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(SPELL_MENU);
         event.register(CAST);
         event.register(ABILITY);
+        for (KeyMapping key : QUICK_CAST) event.register(key);
     }
 
     @SubscribeEvent
@@ -118,6 +127,14 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.GRAVE_STALKER.get(), c -> new CryptMobRenderer<>(c, CryptModel.STALKER, 1, 0.5f));
         event.registerEntityRenderer(ModEntities.BONE_COLOSSUS.get(), c -> new CryptMobRenderer<>(c, CryptModel.COLOSSUS, 1.15f, 0.9f));
         event.registerEntityRenderer(ModEntities.ANCIENT_LICH.get(), c -> new CryptMobRenderer<>(c, CryptModel.LICH, 1.2f, 0.7f));
+        event.registerEntityRenderer(ModEntities.ARCANE_BOLT.get(), ArcaneBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.ANNIHILATION_WAVE.get(), AnnihilationWaveRenderer::new);
+        event.registerEntityRenderer(ModEntities.RIFT_WRAITH.get(), c -> new CitadelMobRenderer<>(c, CitadelModel.WRAITH, 1, 0.3f));
+        event.registerEntityRenderer(ModEntities.ASTRAL_SENTINEL.get(), c -> new CitadelMobRenderer<>(c, CitadelModel.SENTINEL, 1.02f, 0.6f));
+        event.registerEntityRenderer(ModEntities.CONVERGENCE_MAGE.get(), c -> new CitadelMobRenderer<>(c, CitadelModel.MAGE, 1, 0.5f));
+        event.registerEntityRenderer(ModEntities.ARCANE_COLOSSUS.get(), c -> new CitadelMobRenderer<>(c, CitadelModel.COLOSSUS, 1.25f, 1.2f));
+        event.registerEntityRenderer(ModEntities.ARCANE_ECHO.get(), CitadelMobRenderer.Echo::new);
+        event.registerEntityRenderer(ModEntities.FIRST_ARCANIST.get(), ArcanistRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.SARCOPHAGUS_ENTITY.get(), SarcophagusRenderer::new);
         event.registerBlockEntityRenderer(BeyondBlocks.ALTAR_ENTITY.get(), ConvergenceAltarRenderer::new);
@@ -144,6 +161,11 @@ public final class ClientSetup {
         event.registerLayerDefinition(CryptModel.STALKER, CryptModel::stalker);
         event.registerLayerDefinition(CryptModel.COLOSSUS, CryptModel::colossus);
         event.registerLayerDefinition(CryptModel.LICH, CryptModel::lich);
+        event.registerLayerDefinition(CitadelModel.WRAITH, CitadelModel::wraith);
+        event.registerLayerDefinition(CitadelModel.SENTINEL, CitadelModel::sentinel);
+        event.registerLayerDefinition(CitadelModel.MAGE, CitadelModel::mage);
+        event.registerLayerDefinition(CitadelModel.COLOSSUS, CitadelModel::colossus);
+        event.registerLayerDefinition(ArcanistModel.LAYER, ArcanistModel::create);
     }
 
     @SubscribeEvent

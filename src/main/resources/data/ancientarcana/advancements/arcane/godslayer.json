@@ -1,0 +1,11 @@
+{
+  "parent": "ancientarcana:arcane/first_arcanist",
+  "display": {
+    "icon": { "item": "ancientarcana:godslayer" },
+    "title": { "translate": "advancement.ancientarcana.godslayer" },
+    "description": { "translate": "advancement.ancientarcana.godslayer.desc" },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": { "done": { "trigger": "minecraft:inventory_changed", "conditions": { "items": [ { "items": ["ancientarcana:godslayer"] } ] } } }
+}

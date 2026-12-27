@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:heart_of_the_first_arcanist" } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:arcane_essence", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 20, "max": 32 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:citadel_fragment", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 8, "max": 12 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:rift_crystal", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 6, "max": 10 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:aetherium_ingot", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 4, "max": 8 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:convergent_alloy", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] } ] }
+  ]
+}

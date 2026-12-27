@@ -1,0 +1,10 @@
+{
+  "parent": "ancientarcana:arcane/root",
+  "display": {
+    "icon": { "item": "ancientarcana:citadel_bricks" },
+    "title": { "translate": "advancement.ancientarcana.citadel" },
+    "description": { "translate": "advancement.ancientarcana.citadel.desc" },
+    "frame": "task"
+  },
+  "criteria": { "done": { "trigger": "minecraft:location", "conditions": { "player": [ { "condition": "minecraft:entity_properties", "entity": "this", "predicate": { "location": { "structure": "ancientarcana:arcane_citadel" } } } ] } } }
+}

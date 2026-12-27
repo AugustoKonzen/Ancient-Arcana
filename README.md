@@ -20,7 +20,7 @@ O Gradle baixa o JDK 17 sozinho se ele não estiver instalado.
 | `magic` | Mana, conjuração, cooldowns, aprendizado e atributos |
 | `config` | Todos os números de balanceamento |
 | `registry`, `item`, `block`, `entity`, `effect`, `enchantment` | Conteúdo registrado no jogo |
-| `worldgen` | Ancient Mage Tower, Elemental Temple, Ruined Sanctuary e Forgotten Crypt |
+| `worldgen` | Ancient Mage Tower, Elemental Temple, Ruined Sanctuary, Forgotten Crypt e Arcane Citadel |
 | `beyond` | The Arcane Beyond: ritual da Convergence (`ConvergenceStructure`), portais persistentes (`RiftData`), travessia (`RiftTravel`) e blocos; `beyond/worldgen` tem o terreno das ilhas e as features |
 | `elemental` | Os cinco elementos do templo e o que cada um faz |
 | `event`, `network`, `client` | Eventos, pacotes, telas, HUD e renderização |
@@ -41,6 +41,20 @@ O ritual usa um altar circular de 11x11 (`ConvergenceStructure.CIRCLE`, a mesma 
 - Para visitar sem o ritual: `/execute in ancientarcana:arcane_beyond run tp @s 0 200 0` (voando).
 - `BeyondTerrainTests` mede o terreno em 6 seeds e escreve os números no log, em linhas que começam com `BEYOND`.
 
+## Arcane Citadel
+
+A dungeon final (`ancientarcana:arcane_citadel`) só existe no Beyond, em chunks novos. `CitadelLayout` é a planta, `CitadelStructure` escolhe o lugar e `CitadelPiece` constrói. `CitadelData` guarda cada encontro: The First Arcanist aparece uma vez por Citadel e, depois de morto, volta com uma Arcanist Offering usada no Throne of Convergence, passados 60 segundos.
+
+- Os ataques do boss estão em `entity/FirstArcanist`; a onda e o pulso supremos, usados também pelo jogador, em `magic/SupremeArts`.
+- Arcanium, Aetherium e Transcendent Armor: `item/armor/ArcaneArmorItem`. Redução de dano, Ward, voo e penetração de armadura: `event/EndgameEvents`.
+- `/summon ancientarcana:the_first_arcanist` cria um boss sem ligação com nenhum trono.
+- `CitadelTerrainTests` escreve no log a frequência em 6 seeds (`CITADEL`), e `ArcanistTests` a pressão do boss comparada com a do Warden e dos outros bosses (`PRESSURE`).
+- A durabilidade das armaduras do Beyond fica em `ArcaneArmorItem.Tier`, como múltiplo da netherite (Arcanium 5, Aetherium 12). `ArmorWearTests` escreve no log o desgaste por minuto contra o boss (`WEAR`).
+
+## Quick Cast
+
+Três slots por personagem (`PlayerMagic.quick`), associados no menu de feitiços e guardados pelo ID do feitiço; as teclas são do Controls (`ClientSetup.QUICK_CAST`). Os dois caminhos usam o mesmo `SpellEngine.beginCast`: o cliente só diz qual entrada foi apertada (`CastPacket`), e o servidor resolve o feitiço. Uma canalização só termina com a tecla que a começou.
+
 ## Adicionar um feitiço
 
 1. Crie uma classe que estenda `Spell` (use `FireballSpell` como modelo).
@@ -51,4 +65,4 @@ Config, árvore de habilidades, menu e grimório são gerados a partir da defini
 
 ## Comandos de operador
 
-`/ancientarcana learnall | learncommon | learnunorthodox | reset | refill | maxmana <valor>` e `/locate structure ancientarcana:ancient_mage_tower`, `ancientarcana:elemental_temple`, `ancientarcana:ruined_sanctuary` ou `ancientarcana:forgotten_crypt`
+`/ancientarcana learnall | learncommon | learnunorthodox | reset | refill | maxmana <valor>` e `/locate structure ancientarcana:ancient_mage_tower`, `ancientarcana:elemental_temple`, `ancientarcana:ruined_sanctuary` ou `ancientarcana:forgotten_crypt`. Dentro do Beyond: `/locate structure ancientarcana:arcane_citadel`

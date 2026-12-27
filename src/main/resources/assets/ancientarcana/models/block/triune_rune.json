@@ -1,0 +1,1 @@
+{ "parent": "ancientarcana:block/glowing_stone", "textures": { "base": "ancientarcana:block/citadel_stone", "glow": "ancientarcana:block/triune_rune" } }

@@ -15,7 +15,9 @@ public enum Element {
     LIGHT("spell_light"),
     DARKNESS("spell_darkness"),
     /** No enchantment improves it. */
-    CHAOS("spell_chaos");
+    CHAOS("spell_chaos"),
+    /** The three schools at once, which is none of them. */
+    ARCANE("spell_arcane");
 
     public final ResourceKey<DamageType> damageType;
 

@@ -348,7 +348,7 @@ public final class TempleTests {
             check(recipe != null && recipe.getIngredients().size() == 9, "The grimoire cannot show the recipe of " + id);
             check(recipe.getResultItem(helper.getLevel().registryAccess()).is(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AncientArcana.id(id))), "Result of " + id);
         }
-        check(recipes.getRecipes().stream().noneMatch(r -> r.getIngredients().stream().anyMatch(i -> i.test(core))), "Something consumes the Primordial Core");
+        check(recipes.getRecipes().stream().allMatch(r -> r.getId().getPath().equals("godslayer") || r.getIngredients().stream().noneMatch(i -> i.test(core))), "Something consumes the Primordial Core");
         helper.succeed();
     }
 

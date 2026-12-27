@@ -15,7 +15,7 @@
   "creature_spawn_probability": 0.05,
   "spawners": {
     "creature": [],
-    "monster": [{ "type": "minecraft:zombie", "weight": 90, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:skeleton", "weight": 80, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:spider", "weight": 70, "minCount": 1, "maxCount": 2 }, { "type": "minecraft:enderman", "weight": 45, "minCount": 1, "maxCount": 2 }],
+    "monster": [{ "type": "minecraft:zombie", "weight": 90, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:skeleton", "weight": 80, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:spider", "weight": 70, "minCount": 1, "maxCount": 2 }, { "type": "minecraft:enderman", "weight": 45, "minCount": 1, "maxCount": 2 }, { "type": "ancientarcana:rift_wraith", "weight": 14, "minCount": 1, "maxCount": 1 }],
     "ambient": [], "axolotls": [], "misc": [], "underground_water_creature": [], "water_ambient": [], "water_creature": []
   },
   "spawn_costs": {},

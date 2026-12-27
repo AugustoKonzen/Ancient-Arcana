@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:arcanium_ingot" }, { "item": "ancientarcana:arcanium_ingot" }, { "item": "ancientarcana:aetherium_ingot" }, { "item": "ancientarcana:arcane_essence" }, { "item": "ancientarcana:arcane_essence" }, { "item": "ancientarcana:citadel_fragment" }, { "item": "ancientarcana:rift_crystal" } ],
+  "result": { "item": "ancientarcana:convergent_alloy", "count": 1 }
+}

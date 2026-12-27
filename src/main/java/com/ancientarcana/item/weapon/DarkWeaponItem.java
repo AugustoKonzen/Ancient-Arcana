@@ -21,11 +21,18 @@ public abstract class DarkWeaponItem extends AbilityWeaponItem {
 
     @Override
     public final boolean onLeftClickEntity(ItemStack stack, Player player, Entity target) {
-        if (player.level().isClientSide) return false;
-        CHARGED.remove(player);
-        if (target instanceof LivingEntity living && player.getAttackStrengthScale(0.5f) > 0.9f) CHARGED.put(player, living.getHealth());
+        noteCharge(player, target);
         return false;
     }
+
+    /** To be called when a blow begins, by any weapon that asks {@link #isCharged}. */
+    static void noteCharge(Player player, Entity target) {
+        if (player.level().isClientSide) return;
+        CHARGED.remove(player);
+        if (target instanceof LivingEntity living && player.getAttackStrengthScale(0.5f) > 0.9f) CHARGED.put(player, living.getHealth());
+    }
+
+    static void forgetCharge(LivingEntity player) { if (player instanceof Player) CHARGED.remove(player); }
 
     /** Whether the blow that the player is dealing was charged. */
     public static boolean isCharged(Player player) { return CHARGED.containsKey(player); }

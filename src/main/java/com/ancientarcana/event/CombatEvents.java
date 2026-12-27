@@ -66,10 +66,7 @@ public final class CombatEvents {
     /** Only the type of the damage matters, never who caused it. */
     @SubscribeEvent
     public static void resistElements(LivingHurtEvent event) {
-        double resistance = 0;
-        if (event.getSource().is(ModTags.ELEMENTAL_DAMAGE)) resistance = ModAttributes.elementalResistance(event.getEntity());
-        else if (event.getSource().is(ModTags.LIGHT_DAMAGE)) resistance = ModAttributes.lightResistance(event.getEntity());
-        else if (event.getSource().is(ModTags.DARKNESS_DAMAGE)) resistance = ModAttributes.darknessResistance(event.getEntity());
+        double resistance = ModAttributes.resistance(event.getEntity(), event.getSource());
         if (resistance != 0) event.setAmount((float) (event.getAmount() * (1 - resistance)));
     }
 
@@ -152,6 +149,7 @@ public final class CombatEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicCapability.get(player).dash = null;
             SpellEngine.endChannel(player);
+            SupremeCasting.cancel(player);
         }
     }
 

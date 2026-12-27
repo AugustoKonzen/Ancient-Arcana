@@ -1,0 +1,14 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_helmet" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_shard" }
+  ],
+  "result": { "item": "ancientarcana:arcanium_helmet" }
+}

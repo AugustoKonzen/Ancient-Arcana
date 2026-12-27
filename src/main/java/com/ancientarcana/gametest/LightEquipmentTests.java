@@ -152,7 +152,7 @@ public final class LightEquipmentTests {
             check(helper.getLevel().getServer().getAdvancements().getAdvancement(AncientArcana.id("recipes/" + id)) != null, "The recipe book never learns " + id);
         }
         ItemStack core = new ItemStack(ModItems.RADIANT_CORE.get());
-        check(recipes.getRecipes().stream().noneMatch(r -> r.getIngredients().stream().anyMatch(i -> i.test(core))), "Something consumes the Radiant Core");
+        check(recipes.getRecipes().stream().allMatch(r -> r.getId().getPath().equals("godslayer") || r.getIngredients().stream().noneMatch(i -> i.test(core))), "Something consumes the Radiant Core");
 
         // The upgraded piece is still the same piece.
         ItemStack old = new ItemStack(Items.NETHERITE_CHESTPLATE);

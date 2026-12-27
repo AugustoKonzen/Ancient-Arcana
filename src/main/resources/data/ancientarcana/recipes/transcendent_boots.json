@@ -1,0 +1,16 @@
+{
+  "type": "ancientarcana:transcend",
+  "category": "equipment",
+  "base": { "item": "ancientarcana:aetherium_boots" },
+  "ingredients": [
+    { "item": "ancientarcana:aetherium_boots" },
+    { "item": "ancientarcana:elemental_boots" },
+    { "item": "ancientarcana:seraphic_boots" },
+    { "item": "ancientarcana:necromancer_boots" },
+    { "item": "ancientarcana:transcendent_matrix" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "minecraft:nether_star" },
+    { "item": "ancientarcana:rift_crystal" }
+  ],
+  "result": { "item": "ancientarcana:transcendent_boots" }
+}

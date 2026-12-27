@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "ancientarcana:block/citadel_bricks",
+    "side": "ancientarcana:block/citadel_bricks",
+    "top": "ancientarcana:block/citadel_bricks"
+  }
+}

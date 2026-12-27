@@ -233,7 +233,7 @@ public final class GrimoireScreen extends Screen {
 
     private void heading(Component text) {
         // Never leave a heading alone at the bottom of a page.
-        if (used + 26 > PAGE_H) newPage();
+        if (used + 54 > PAGE_H) newPage();
         if (used > 0) add(new Space(3));
         font.split(text, PAGE_W).forEach(line -> add(new Line(line, 11, HEADING)));
     }

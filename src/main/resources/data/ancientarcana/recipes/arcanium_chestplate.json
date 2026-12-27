@@ -1,0 +1,16 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_chestplate" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" }
+  ],
+  "result": { "item": "ancientarcana:arcanium_chestplate" }
+}

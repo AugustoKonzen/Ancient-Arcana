@@ -237,7 +237,7 @@ public final class GhostStructure {
     static void renderHud(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mode == Mode.OFF || mc.options.hideGui || mc.player == null) return;
-        int x = 6, y = 36, total = SHAPE.parts().size(), done = total - missing.size() - wrong.size();
+        int x = 6, y = MagicHud.BOTTOM + 4, total = SHAPE.parts().size(), done = total - missing.size() - wrong.size();
         Map<Kind, Integer> left = new EnumMap<>(Kind.class);
         for (Part part : missing) left.merge(part.kind(), 1, Integer::sum);
         for (Part part : wrong) left.merge(part.kind(), 1, Integer::sum);

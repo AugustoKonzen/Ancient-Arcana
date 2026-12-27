@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -54,13 +55,16 @@ public abstract class DungeonMob extends Monster {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(2, new BlowGoal());
+        goalSelector.addGoal(2, combatGoal());
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, kin()));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
+
+    /** How it fights between special attacks. Asked by the constructor of Mob, as {@link #kin}. */
+    protected Goal combatGoal() { return new BlowGoal(); }
 
     @Override
     protected void customServerAiStep() {

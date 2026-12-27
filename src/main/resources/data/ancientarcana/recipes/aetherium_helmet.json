@@ -1,0 +1,13 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "ancientarcana:arcanium_helmet" },
+    { "item": "ancientarcana:aetherium_ingot" },
+    { "item": "ancientarcana:aetherium_ingot" },
+    { "item": "ancientarcana:convergent_alloy" },
+    { "item": "ancientarcana:convergent_alloy" },
+    { "item": "ancientarcana:citadel_fragment" }
+  ],
+  "result": { "item": "ancientarcana:aetherium_helmet" }
+}

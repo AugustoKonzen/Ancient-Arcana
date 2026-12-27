@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [ { "item": "ancientarcana:arcane_stone" }, { "item": "ancientarcana:arcane_stone" }, { "item": "ancientarcana:arcane_stone" }, { "item": "ancientarcana:arcane_stone" }, { "item": "ancientarcana:arcane_essence" } ],
+  "result": { "item": "ancientarcana:citadel_stone", "count": 4 }
+}

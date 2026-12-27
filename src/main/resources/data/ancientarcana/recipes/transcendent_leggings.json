@@ -1,0 +1,17 @@
+{
+  "type": "ancientarcana:transcend",
+  "category": "equipment",
+  "base": { "item": "ancientarcana:aetherium_leggings" },
+  "ingredients": [
+    { "item": "ancientarcana:aetherium_leggings" },
+    { "item": "ancientarcana:elemental_leggings" },
+    { "item": "ancientarcana:seraphic_leggings" },
+    { "item": "ancientarcana:necromancer_leggings" },
+    { "item": "ancientarcana:transcendent_matrix" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "minecraft:nether_star" },
+    { "item": "ancientarcana:rift_crystal" }
+  ],
+  "result": { "item": "ancientarcana:transcendent_leggings" }
+}

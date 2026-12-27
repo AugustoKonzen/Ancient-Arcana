@@ -5,12 +5,15 @@ import com.ancientarcana.beyond.ConvergenceStructure;
 import com.ancientarcana.client.ClientSetup;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.elemental.Affinity;
+import com.ancientarcana.item.armor.ArcaneArmorItem;
 import com.ancientarcana.item.armor.AttunedArmorItem;
 import com.ancientarcana.item.armor.ElementalArmorItem;
 import com.ancientarcana.item.weapon.ActiveAbility;
 import com.ancientarcana.item.weapon.ElementalWeaponItem;
+import com.ancientarcana.item.weapon.GodslayerItem;
 import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.registry.BeyondBlocks;
+import com.ancientarcana.registry.CitadelBlocks;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.spell.School;
@@ -28,7 +31,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.registries.RegistryObject;
 
-import javax.annotation.Nullable;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -37,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
 /**
  * Contents of the grimoire: categories, their entries and what each entry says, without any layout. Numbers, spells
@@ -119,6 +122,9 @@ final class GrimoireBook {
         entry(basics, "casting", Icon.of(Items.BLAZE_ROD))
                 .text("casting.controls", ClientSetup.SPELL_MENU.getTranslatedKeyMessage(), ClientSetup.CAST.getTranslatedKeyMessage())
                 .text("casting.interact");
+        entry(basics, "quick_cast", Icon.of(Items.FEATHER))
+                .text("quick_cast.assign", ClientSetup.SPELL_MENU.getTranslatedKeyMessage()).text("quick_cast.keys", keyOf(0), keyOf(1), keyOf(2))
+                .text("quick_cast.use").text("quick_cast.rules");
         entry(basics, "cooldown", Icon.of(Items.CLOCK)).text("cooldown");
         entry(basics, "channel", Icon.of(Items.END_CRYSTAL)).text("channel", Ui.number(AAConfig.CHANNEL_INTERVAL.get() / 20.0));
 
@@ -213,6 +219,7 @@ final class GrimoireBook {
                 .with(link("dark_materials")).with(link("soul_crystal"));
 
         if (creative || magic.knowsBeyond()) beyond();
+        if (creative || magic.knowsAscendance()) ascendance();
 
         category(INDEX, Icon.of(Items.SPYGLASS));
     }
@@ -277,10 +284,51 @@ final class GrimoireBook {
         crafted(entry(beyond, "sigil", Icon.of(ModItems.RETURN_SIGIL.get())).with(row(ModItems.RETURN_SIGIL.get())).text("sigil").text("sigil.where"), "return_sigil").with(link("rift"));
         entry(beyond, "lands", Icon.of(BeyondBlocks.ARCANE_GRASS_BLOCK.get())).text("lands").text("lands.plains").text("lands.grove").text("lands.highlands").text("lands.basin").with(link("beyond_ores")).with(link("beyond_blocks"));
         entry(beyond, "beyond_ores", Icon.of(ModItems.RAW_ARCANIUM.get())).with(row(BeyondBlocks.ARCANIUM_ORE.get(), ModItems.RAW_ARCANIUM.get(), ModItems.ARCANIUM_INGOT.get())).text("beyond_ores.arcanium")
-                .with(row(BeyondBlocks.AETHERIUM_ORE.get(), ModItems.RAW_AETHERIUM.get(), ModItems.AETHERIUM_INGOT.get())).text("beyond_ores.aetherium").text("beyond_ores.use");
+                .with(row(BeyondBlocks.AETHERIUM_ORE.get(), ModItems.RAW_AETHERIUM.get(), ModItems.AETHERIUM_INGOT.get())).text("beyond_ores.aetherium").text("beyond_ores.use").with(link("convergent_alloy"));
         entry(beyond, "beyond_blocks", Icon.of(BeyondBlocks.ASTRAL_SAPLING.get())).with(row(BeyondBlocks.ARCANE_STONE.get(), BeyondBlocks.ARCANE_STONE_BRICKS.get(), BeyondBlocks.POLISHED_ARCANE_STONE.get(), BeyondBlocks.VOIDSTONE.get(), BeyondBlocks.VOIDSTONE_BRICKS.get()))
                 .text("beyond_blocks").with(row(BeyondBlocks.ASTRAL_LOG.get(), BeyondBlocks.ASTRAL_PLANKS.get(), BeyondBlocks.ASTRAL_SAPLING.get(), BeyondBlocks.STARBLOOM.get(), BeyondBlocks.TWILIGHT_FERN.get())).text("beyond_blocks.wood")
                 .with(row(BeyondBlocks.ARCANE_CRYSTAL_CLUSTER.get(), ModItems.ARCANE_SHARD.get(), BeyondBlocks.ARCANE_CRYSTAL_BLOCK.get())).text("beyond_blocks.crystal");
+        citadel(part(beyond, "citadel_part", Icon.of(CitadelBlocks.TRIUNE_RUNE.get())));
+        Category blades = part(beyond, "beyond_weapons", Icon.of(ModItems.AETHERIUM_BLADE.get()));
+        abilityWeapon(blades, "arcanium_blade", ModItems.ARCANIUM_BLADE.get(), "beyond_ores", "citadel_materials");
+        abilityWeapon(blades, "aetherium_blade", ModItems.AETHERIUM_BLADE.get(), "convergent_alloy", "citadel_materials");
+        arcaneArmor(part(beyond, "arcanium_armor", Icon.of(ModItems.ARCANE_ARMOR.get(ArcaneArmorItem.Tier.ARCANIUM).get(ArmorItem.Type.CHESTPLATE).get())), ArcaneArmorItem.Tier.ARCANIUM, "beyond_ores", "citadel_materials");
+        arcaneArmor(part(beyond, "aetherium_armor", Icon.of(ModItems.ARCANE_ARMOR.get(ArcaneArmorItem.Tier.AETHERIUM).get(ArmorItem.Type.CHESTPLATE).get())), ArcaneArmorItem.Tier.AETHERIUM, "convergent_alloy", "citadel_materials");
+    }
+
+    /** Where it is, what is found there and what that becomes. Nothing about how its master fights: that is for the reader to find out. */
+    private static void citadel(Category category) {
+        ItemLike[] remains = {ModItems.ARCANE_ESSENCE.get(), ModItems.CITADEL_FRAGMENT.get(), ModItems.RIFT_CRYSTAL.get()};
+        entry(category, "citadel", Icon.of(CitadelBlocks.CHISELED_CITADEL_BRICKS.get())).text("citadel").text("citadel.regions").text("citadel.master").text("citadel.advice")
+                .with(new Heading(Component.translatable("grimoire.ancientarcana.treasure"))).text("citadel.treasure").with(row(remains)).with(row(ModItems.ARCANIUM_INGOT.get(), ModItems.AETHERIUM_INGOT.get(), ModItems.CONVERGENT_ALLOY.get()))
+                .with(link("citadel_creatures")).with(link("citadel_materials")).with(link("throne"));
+        entry(category, "citadel_creatures", Icon.of(ModItems.RIFT_CRYSTAL.get())).text("citadel_creatures.wraith").text("citadel_creatures.sentinel").text("citadel_creatures.mage").text("citadel_creatures.colossus").text("citadel_creatures.nature").with(link("citadel_materials"));
+        entry(category, "citadel_materials", Icon.of(ModItems.CITADEL_FRAGMENT.get())).with(row(remains[0])).text("citadel_materials").with(row(remains[1])).text("citadel_materials.fragment").with(row(remains[2])).text("citadel_materials.crystal").with(link("citadel")).with(link("convergent_alloy"));
+        crafted(entry(category, "convergent_alloy", Icon.of(ModItems.CONVERGENT_ALLOY.get())).with(row(ModItems.CONVERGENT_ALLOY.get())).text("convergent_alloy"), "convergent_alloy").with(link("beyond_ores")).with(link("citadel_materials"));
+        Entry throne = crafted(entry(category, "throne", Icon.of(CitadelBlocks.THRONE_OF_CONVERGENCE.get())).with(row(CitadelBlocks.THRONE_OF_CONVERGENCE.get())).text("throne").text("throne.elsewhere"), "throne_of_convergence");
+        throne.with(link("arcanist_offering")).with(link("citadel_blocks"));
+        crafted(entry(category, "arcanist_offering", Icon.of(ModItems.ARCANIST_OFFERING.get())).with(row(ModItems.ARCANIST_OFFERING.get())).text("arcanist_offering").text("arcanist_offering.use"), "arcanist_offering")
+                .with(link("throne")).with(link("crystal")).with(link("radiant_crystal")).with(link("soul_crystal"));
+        Entry blocks = crafted(entry(category, "citadel_blocks", Icon.of(CitadelBlocks.CITADEL_BRICKS.get())).with(row(CitadelBlocks.CITADEL_STONE.get(), CitadelBlocks.CITADEL_BRICKS.get(), CitadelBlocks.CRACKED_CITADEL_BRICKS.get(), CitadelBlocks.CHISELED_CITADEL_BRICKS.get()))
+                .text("citadel_blocks").with(row(CitadelBlocks.TRIUNE_RUNE.get(), CitadelBlocks.ARCANE_SPIRE.get())).text("citadel_blocks.light"), "citadel_stone");
+        for (String recipe : new String[]{"citadel_bricks", "triune_rune", "arcane_spire"}) blocks.with(new Recipe(AncientArcana.id(recipe)));
+    }
+
+    /** For whoever has seen the First Arcanist fall, or holds the heart of one. */
+    private void ascendance() {
+        Category category = category("ascendance", Icon.of(ModItems.HEART_OF_THE_FIRST_ARCANIST.get()));
+        entry(category, "arcane_heart", Icon.of(ModItems.HEART_OF_THE_FIRST_ARCANIST.get())).with(row(ModItems.HEART_OF_THE_FIRST_ARCANIST.get())).text("arcane_heart").text("arcane_heart.use").with(link("transcendent_matrix")).with(link("arcanist_offering"));
+        crafted(entry(category, "transcendent_matrix", Icon.of(ModItems.TRANSCENDENT_MATRIX.get())).with(row(ModItems.TRANSCENDENT_MATRIX.get())).text("transcendent_matrix"), "transcendent_matrix").with(link("arcane_heart")).with(link("convergent_alloy"));
+        GodslayerItem sword = ModItems.GODSLAYER.get();
+        Entry entry = add(category, "godslayer", sword.getDescription(), Icon.of(sword)).with(row(sword)).text("weapon.godslayer").text("weapon.godslayer.craft");
+        numbers(entry, sword);
+        entry.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.weapon.passive"))).with(new Text(sword.passive()))
+                .with(new PageBreak()).with(new Heading(sword.abilityName())).with(new Text(sword.abilityDescription())).with(new Text(sword.abilityCost()))
+                .with(new PageBreak()).with(new Heading(GodslayerItem.secondName())).with(new Text(GodslayerItem.secondDescription())).with(new Text(GodslayerItem.secondCost()))
+                .with(new Text(GodslayerItem.fixed())).text("weapon.godslayer.key", ClientSetup.ABILITY.getTranslatedKeyMessage());
+        crafted(entry, "godslayer").with(link("transcendent_matrix"));
+        arcaneArmor(category, ArcaneArmorItem.Tier.TRANSCENDENT, "transcendent_matrix", "transcendent_ward");
+        entry(category, "transcendent_ward", Icon.of(Items.ELYTRA)).text("transcendent_ward").text("transcendent_ward.flight").text("transcendent_ward.limits").with(link("transcendent_set"));
     }
 
     /**
@@ -343,19 +391,31 @@ final class GrimoireBook {
     /** Its numbers are the attributes of the item and the config of its ability. */
     private static void abilityWeapon(Category category, String id, Item weapon, String crystal, String materials) {
         Entry entry = add(category, id, weapon.getDescription(), Icon.of(weapon)).with(row(weapon)).text("weapon." + id);
-        ItemStack stack = new ItemStack(weapon);
-        var attributes = weapon.getAttributeModifiers(EquipmentSlot.MAINHAND, stack);
-        if (attributes.containsKey(Attributes.ATTACK_DAMAGE)) {
-            bullet(entry, Component.translatable("grimoire.ancientarcana.weapon.damage", Ui.number(1 + sum(attributes.get(Attributes.ATTACK_DAMAGE)))));
-            bullet(entry, Component.translatable("grimoire.ancientarcana.weapon.speed", Ui.number(Math.round((4 + sum(attributes.get(Attributes.ATTACK_SPEED))) * 100) / 100.0)));
-        }
-        bullet(entry, Component.translatable("grimoire.ancientarcana.armor_durability", stack.getMaxDamage()));
+        numbers(entry, weapon);
         if (weapon instanceof ActiveAbility ability) {
             entry.with(new Heading(Component.translatable("grimoire.ancientarcana.weapon.passive"))).with(new Text(ability.passive()))
                     .with(new PageBreak()).with(new Heading(ability.abilityName())).with(new Text(ability.abilityDescription())).with(new Text(ability.abilityCost()))
                     .with(new Text(Component.translatable("ability.ancientarcana." + ability.keyHint(), ClientSetup.ABILITY.getTranslatedKeyMessage())));
         }
         crafted(entry, id).with(link(crystal)).with(link(materials));
+    }
+
+    private static void numbers(Entry entry, Item weapon) {
+        ItemStack stack = new ItemStack(weapon);
+        var attributes = weapon.getAttributeModifiers(EquipmentSlot.MAINHAND, stack);
+        if (attributes.containsKey(Attributes.ATTACK_DAMAGE)) {
+            bullet(entry, Component.translatable("grimoire.ancientarcana.weapon.damage", Ui.number(1 + sum(attributes.get(Attributes.ATTACK_DAMAGE)))));
+            bullet(entry, Component.translatable("grimoire.ancientarcana.weapon.speed", Ui.number(Math.round((4 + sum(attributes.get(Attributes.ATTACK_SPEED))) * 100) / 100.0)));
+        }
+        durability(entry, stack);
+    }
+
+    private static Component keyOf(int quickSlot) {
+        return ClientSetup.QUICK_CAST[quickSlot].isUnbound() ? Component.translatable("screen.ancientarcana.quick_cast.unbound") : ClientSetup.QUICK_CAST[quickSlot].getTranslatedKeyMessage();
+    }
+
+    private static void durability(Entry entry, ItemStack stack) {
+        bullet(entry, stack.isDamageableItem() ? Component.translatable("grimoire.ancientarcana.armor_durability", stack.getMaxDamage()) : Component.translatable("item.ancientarcana.indestructible"));
     }
 
     private static double sum(java.util.Collection<AttributeModifier> modifiers) { return modifiers.stream().mapToDouble(AttributeModifier::getAmount).sum(); }
@@ -432,6 +492,41 @@ final class GrimoireBook {
         bullet(set, Component.translatable("grimoire.ancientarcana.armor_set.mana", Ui.number(pieces[0].value("leggings_max_mana")), ElementalArmorItem.percent(pieces[0].value("set_mana_regen"))));
         bullet(set, Component.translatable("grimoire.ancientarcana." + name + "_set.cooldown", ElementalArmorItem.percent(pieces[0].value("set_cooldown_recovery"))));
         for (AttunedArmorItem piece : pieces) if (piece.getType() == ArmorItem.Type.BOOTS) bullet(set, piece.bonusDescription());
+    }
+
+    /** @param first @param second entries about what it is made of */
+    private static void arcaneArmor(Category category, ArcaneArmorItem.Tier tier, String first, String second) {
+        ArcaneArmorItem[] pieces = ModItems.ARCANE_ARMOR.get(tier).values().stream().map(RegistryObject::get).toArray(ArcaneArmorItem[]::new);
+        double resistance = tier.set(ArcaneArmorItem.MAGIC), knockback = 0, toughness = 0;
+        int defense = 0;
+        for (ArcaneArmorItem piece : pieces) {
+            resistance += piece.bonus(ArcaneArmorItem.MAGIC);
+            knockback += piece.getMaterial().getKnockbackResistance();
+            toughness += piece.getToughness();
+            defense += piece.getDefense();
+        }
+        Entry about = entry(category, tier.id() + "_about", Icon.of(ModItems.ANCIENT_GRIMOIRE.get())).with(row(pieces)).text(tier.id() + "_about").text(tier.id() + "_about.craft");
+        if (tier == ArcaneArmorItem.Tier.TRANSCENDENT) about.text("transcendent_about.wear");
+        about.with(link(first)).with(link(second));
+        for (ArcaneArmorItem piece : pieces) {
+            String id = tier.id() + "_" + piece.getType().getName();
+            Entry entry = add(category, id, piece.getDescription(), Icon.of(piece)).with(row(piece));
+            protection(entry, piece.getDefense(), piece.getToughness(), piece.getMaterial().getKnockbackResistance(), "magic_resistance", piece.bonus(ArcaneArmorItem.MAGIC));
+            durability(entry, new ItemStack(piece));
+            entry.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.arcane_piece.gives")));
+            for (String bonus : new String[]{ArcaneArmorItem.HEALTH, ArcaneArmorItem.SPEED}) if (piece.bonus(bonus) != 0) bullet(entry, ArcaneArmorItem.describe(bonus, piece.bonus(bonus)));
+            piece.bonuses().forEach(bonus -> bullet(entry, bonus));
+            crafted(entry, id).with(link(tier.id() + "_set"));
+        }
+        Entry set = entry(category, tier.id() + "_set", Icon.of(Items.NETHER_STAR)).with(row(pieces)).text("armor_set").with(new PageBreak()).with(new Heading(tier.setName()));
+        tier.setBonuses().forEach(bonus -> bullet(set, bonus));
+        set.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.armor_set.total")));
+        protection(set, defense, toughness, knockback, "magic_resistance", resistance);
+        for (String bonus : new String[]{ArcaneArmorItem.DAMAGE, ArcaneArmorItem.HEALTH, ArcaneArmorItem.MANA, ArcaneArmorItem.POWER, ArcaneArmorItem.REGEN, ArcaneArmorItem.COOLDOWN}) {
+            double sum = tier.set(bonus);
+            for (ArcaneArmorItem piece : pieces) sum += piece.bonus(bonus);
+            if (sum != 0) bullet(set, ArcaneArmorItem.describe(bonus, sum));
+        }
     }
 
     private static void piece(Category category, ElementalArmorItem piece) {

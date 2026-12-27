@@ -19,6 +19,8 @@ public final class ModTags {
     /** Damage reduced by Darkness Resistance. */
     public static final TagKey<DamageType> DARKNESS_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("darkness"));
 
+    /** Energy of the convergence, which only Magic Resistance reduces. */
+    public static final TagKey<DamageType> ARCANE_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, AncientArcana.id("arcane"));
     /** Ground of The Arcane Beyond, on which its crystals and plants appear. */
     public static final TagKey<Block> BEYOND_TERRAIN = TagKey.create(Registries.BLOCK, AncientArcana.id("beyond_terrain"));
     /** Everything the world itself makes there, which a new portal may clear away. */

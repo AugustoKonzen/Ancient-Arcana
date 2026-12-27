@@ -1,0 +1,10 @@
+{
+  "parent": "ancientarcana:arcane/citadel",
+  "display": {
+    "icon": { "item": "ancientarcana:throne_of_convergence" },
+    "title": { "translate": "advancement.ancientarcana.first_arcanist" },
+    "description": { "translate": "advancement.ancientarcana.first_arcanist.desc" },
+    "frame": "challenge"
+  },
+  "criteria": { "done": { "trigger": "minecraft:impossible" } }
+}

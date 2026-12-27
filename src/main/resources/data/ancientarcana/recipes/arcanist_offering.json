@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:arcanium_block" }, { "item": "ancientarcana:aetherium_block" }, { "item": "ancientarcana:elemental_crystal" }, { "item": "ancientarcana:radiant_crystal" }, { "item": "ancientarcana:soul_crystal" }, { "item": "minecraft:nether_star" }, { "item": "ancientarcana:arcane_crystal_block" } ],
+  "result": { "item": "ancientarcana:arcanist_offering", "count": 1 }
+}

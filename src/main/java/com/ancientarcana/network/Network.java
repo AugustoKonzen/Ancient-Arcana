@@ -19,7 +19,7 @@ public final class Network {
         void handle(NetworkEvent.Context context);
     }
 
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AncientArcana.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static int nextId;
@@ -28,6 +28,7 @@ public final class Network {
 
     public static void register() {
         add(CastPacket.class, CastPacket::new, NetworkDirection.PLAY_TO_SERVER);
+        add(QuickSlotPacket.class, QuickSlotPacket::new, NetworkDirection.PLAY_TO_SERVER);
         add(SelectSpellPacket.class, SelectSpellPacket::new, NetworkDirection.PLAY_TO_SERVER);
         add(LearnSpellPacket.class, LearnSpellPacket::new, NetworkDirection.PLAY_TO_SERVER);
         add(MagicSyncPacket.class, MagicSyncPacket::new, NetworkDirection.PLAY_TO_CLIENT);

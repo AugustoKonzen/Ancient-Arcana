@@ -1,5 +1,6 @@
 package com.ancientarcana.spell.darkness;
 
+import com.ancientarcana.entity.ArcaneEcho;
 import com.ancientarcana.entity.DarkCreature;
 import com.ancientarcana.entity.SpectralWarrior;
 import com.ancientarcana.magic.Hostility;
@@ -52,7 +53,7 @@ public final class SoulHarvestSpell extends Spell {
     }
 
     /** Creatures called for a moment have no soul to give, or they could be called for it. */
-    private static boolean isSoulless(LivingEntity entity) { return entity instanceof SpectralWarrior || entity instanceof DarkCreature creature && creature.isSpectral(); }
+    private static boolean isSoulless(LivingEntity entity) { return entity instanceof SpectralWarrior || entity instanceof DarkCreature creature && creature.isSpectral() || entity instanceof ArcaneEcho; }
 
     /** Releases the soul of a dying marked entity. The mark is erased, so it can only pay once. */
     public static void harvest(LivingEntity dead) {

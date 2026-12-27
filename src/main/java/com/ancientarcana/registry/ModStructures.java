@@ -3,6 +3,8 @@ package com.ancientarcana.registry;
 import com.ancientarcana.AncientArcana;
 import com.ancientarcana.worldgen.AncientMageTowerPiece;
 import com.ancientarcana.worldgen.AncientMageTowerStructure;
+import com.ancientarcana.worldgen.CitadelPiece;
+import com.ancientarcana.worldgen.CitadelStructure;
 import com.ancientarcana.worldgen.CryptPiece;
 import com.ancientarcana.worldgen.CryptStructure;
 import com.ancientarcana.worldgen.ElementalTemplePiece;
@@ -33,6 +35,12 @@ public final class ModStructures {
             TYPES.register("ruined_sanctuary", () -> () -> SanctuaryStructure.CODEC);
     public static final RegistryObject<StructurePieceType> SANCTUARY_PIECE =
             PIECES.register("ruined_sanctuary", () -> (StructurePieceType.ContextlessType) SanctuaryPiece::new);
+
+    public static final RegistryObject<StructureType<CitadelStructure>> ARCANE_CITADEL =
+            TYPES.register("arcane_citadel", () -> () -> CitadelStructure.CODEC);
+
+    public static final RegistryObject<StructurePieceType> CITADEL_PIECE =
+            PIECES.register("arcane_citadel", () -> (StructurePieceType.ContextlessType) CitadelPiece::new);
 
     public static final RegistryObject<StructureType<CryptStructure>> FORGOTTEN_CRYPT =
             TYPES.register("forgotten_crypt", () -> () -> CryptStructure.CODEC);

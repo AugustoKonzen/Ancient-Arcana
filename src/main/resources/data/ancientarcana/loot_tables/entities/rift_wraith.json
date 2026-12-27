@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:arcane_essence", "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 3 } } ] } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:rift_crystal" } ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.35 } ] },
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ancientarcana:citadel_fragment" } ], "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.15 } ] }
+  ]
+}

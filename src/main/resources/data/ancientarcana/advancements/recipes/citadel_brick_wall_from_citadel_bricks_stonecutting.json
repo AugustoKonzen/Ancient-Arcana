@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": ["ancientarcana:citadel_bricks"] } ] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "ancientarcana:citadel_brick_wall_from_citadel_bricks_stonecutting" }
+    }
+  },
+  "requirements": [["has_material", "has_the_recipe"]],
+  "rewards": { "recipes": ["ancientarcana:citadel_brick_wall_from_citadel_bricks_stonecutting"] }
+}

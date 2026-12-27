@@ -18,12 +18,14 @@ import net.minecraftforge.network.NetworkHooks;
 
 /** Temporary decoration of a spell (stone spike, ice block, summoning circle, column of light). It has no gameplay effect. */
 public final class SpellVisual extends Entity {
-    public enum Kind { SPIKE, ICE, CIRCLE, HALO, PILLAR, RIFT, HANDS }
+    public enum Kind { SPIKE, ICE, CIRCLE, HALO, PILLAR, RIFT, HANDS, ARCANE, LANE, JUDGEMENT, SWORD, PULSE }
 
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(SpellVisual.class, EntityDataSerializers.INT);
+
     private LivingEntity follow;
 
     public SpellVisual(EntityType<?> type, Level level) {
@@ -77,6 +79,32 @@ public final class SpellVisual extends Entity {
         return create(level, pos, Kind.HANDS, lifetime, width, 2);
     }
 
+    /** Of any size and color: marks the ground where something is about to happen. */
+    public static SpellVisual arcane(Level level, Vec3 pos, int lifetime, float width, int color) {
+        SpellVisual visual = create(level, pos, Kind.ARCANE, lifetime, width, 0.05f);
+        visual.entityData.set(COLOR, color);
+        return visual;
+    }
+
+    /** Strip of ground in front of a point. */
+    public static SpellVisual lane(Level level, Vec3 pos, float yaw, int lifetime, float width, float length) { return create(level, pos, Kind.LANE, lifetime, width, length).turned(yaw); }
+
+    /** Three circles that close in, inside of the one that marks the limit. */
+    public static SpellVisual judgement(Level level, Vec3 pos, int lifetime, float width) { return create(level, pos, Kind.JUDGEMENT, lifetime, width, 0.05f); }
+
+    /** The Godslayer, driven into the ground. */
+    public static SpellVisual sword(Level level, Vec3 pos, float yaw, int lifetime) { return create(level, pos, Kind.SWORD, lifetime, 1, 3).turned(yaw); }
+
+    /** Wave of light that opens from the center. */
+    public static SpellVisual pulse(Level level, Vec3 pos, int lifetime, float width) { return create(level, pos, Kind.PULSE, lifetime, width, 3); }
+
+    private SpellVisual turned(float yaw) {
+        setYRot(yaw);
+        return this;
+    }
+
+    public int color() { return entityData.get(COLOR); }
+
     public Kind kind() { return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)]; }
     public int lifetime() { return entityData.get(LIFETIME); }
     public float visualWidth() { return entityData.get(WIDTH); }
@@ -94,6 +122,7 @@ public final class SpellVisual extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(KIND, 0);
+        entityData.define(COLOR, 0xFFFFFF);
         entityData.define(LIFETIME, 20);
         entityData.define(WIDTH, 1f);
         entityData.define(HEIGHT, 1f);

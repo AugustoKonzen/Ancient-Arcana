@@ -1,0 +1,15 @@
+{
+  "type": "ancientarcana:upgrade",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:netherite_sword" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcanium_ingot" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_essence" },
+    { "item": "ancientarcana:arcane_shard" }
+  ],
+  "result": { "item": "ancientarcana:arcanium_blade" }
+}

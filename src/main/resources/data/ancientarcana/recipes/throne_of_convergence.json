@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:citadel_bricks" }, { "item": "ancientarcana:triune_rune" }, { "item": "ancientarcana:triune_rune" }, { "item": "ancientarcana:rift_crystal" }, { "item": "ancientarcana:arcanium_ingot" } ],
+  "result": { "item": "ancientarcana:throne_of_convergence", "count": 1 }
+}

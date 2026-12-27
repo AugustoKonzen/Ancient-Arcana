@@ -1,0 +1,12 @@
+{
+  "display": {
+    "icon": { "item": "ancientarcana:arcane_shard" },
+    "title": { "translate": "advancement.ancientarcana.root" },
+    "description": { "translate": "advancement.ancientarcana.root.desc" },
+    "frame": "task",
+    "background": "ancientarcana:textures/block/citadel_bricks.png",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": { "done": { "trigger": "minecraft:changed_dimension", "conditions": { "to": "ancientarcana:arcane_beyond" } } }
+}

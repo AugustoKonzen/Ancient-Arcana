@@ -1,0 +1,17 @@
+{
+  "type": "ancientarcana:transcend",
+  "category": "equipment",
+  "base": { "item": "ancientarcana:aetherium_blade" },
+  "ingredients": [
+    { "item": "ancientarcana:aetherium_blade" },
+    { "item": "ancientarcana:transcendent_matrix" },
+    { "item": "ancientarcana:primordial_core" },
+    { "item": "ancientarcana:radiant_core" },
+    { "item": "ancientarcana:soul_core" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "ancientarcana:aetherium_block" },
+    { "item": "minecraft:nether_star" },
+    { "item": "ancientarcana:rift_crystal" }
+  ],
+  "result": { "item": "ancientarcana:godslayer" }
+}

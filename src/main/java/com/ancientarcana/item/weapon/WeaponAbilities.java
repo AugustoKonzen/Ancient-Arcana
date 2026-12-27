@@ -5,6 +5,7 @@ import com.ancientarcana.magic.MagicCapability;
 import com.ancientarcana.magic.MagicStats;
 import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.magic.SpellEngine;
+import com.ancientarcana.magic.SupremeCasting;
 import com.ancientarcana.magic.Targeting;
 import com.ancientarcana.spell.Element;
 import com.ancientarcana.spell.School;
@@ -41,7 +42,8 @@ public final class WeaponAbilities {
         // The off hand is of no use to a two-handed weapon.
         if (hand == InteractionHand.OFF_HAND && (AbilityWeaponItem.isTwoHanded(player.getMainHandItem()) || !(item instanceof AegisOfDawnItem))) return false;
         PlayerMagic magic = MagicCapability.get(player);
-        if (magic.dash != null) return false;
+        if (magic.dash != null || SupremeCasting.isPreparing(player)) return false;
+        if (item instanceof GodslayerItem) return SupremeCasting.begin(player, player.isShiftKeyDown() ? SupremeCasting.Art.JUDGEMENT : SupremeCasting.Art.ANNIHILATION);
         boolean creative = player.getAbilities().instabuild;
         int cooldown = magic.cooldown(item.abilityId());
         if (!creative && cooldown > 0) return SpellEngine.fail(player, Component.translatable("message.ancientarcana.cooldown", item.abilityName(), SpellEngine.formatSeconds(cooldown)));

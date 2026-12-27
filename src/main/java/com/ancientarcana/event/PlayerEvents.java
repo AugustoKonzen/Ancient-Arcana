@@ -6,7 +6,9 @@ import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.item.weapon.AbilityWeaponItem;
 import com.ancientarcana.magic.*;
 import com.ancientarcana.registry.BeyondBlocks;
+import com.ancientarcana.registry.ModAdvancements;
 import com.ancientarcana.registry.ModBlocks;
+import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.spell.Spells;
 import com.ancientarcana.spell.darkness.RaiseDeadSpell;
 import net.minecraft.ChatFormatting;
@@ -59,7 +61,12 @@ public final class PlayerEvents {
         original.reviveCaps();
         PlayerMagic copy = MagicCapability.get(event.getEntity());
         copy.load(MagicCapability.get(original).save());
-        if (event.isWasDeath()) copy.setShield(0);
+        if (event.isWasDeath()) {
+            copy.setShield(0);
+            copy.setWard(0);
+            // The new body has the abilities of any other.
+            copy.flight = false;
+        }
         original.invalidateCaps();
     }
 
@@ -74,6 +81,7 @@ public final class PlayerEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicCapability.get(player).dash = null;
             SpellEngine.endChannel(player);
+            SupremeCasting.cancel(player);
         }
         sync(event.getEntity());
     }
@@ -81,7 +89,10 @@ public final class PlayerEvents {
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         // The interrupted channel still pays its cooldown.
-        if (event.getEntity() instanceof ServerPlayer player) SpellEngine.endChannel(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SpellEngine.endChannel(player);
+            SupremeCasting.cancel(player);
+        }
     }
 
     private static void sync(Player player) {
@@ -101,8 +112,22 @@ public final class PlayerEvents {
             // The game lets the health stay over a maximum that went down.
             if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
             SpellEngine.tick(player);
-            if (player.tickCount % 20 == 0) discoverHearts(player);
+            if (player.tickCount % 20 == 0) {
+                discoverHearts(player);
+                discoverAscendance(player);
+            }
         } else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
+    }
+
+    /** Opens the last pages of the grimoire, once and forever. The Heart is proof enough, whoever tore it out; so is having been there when it was. */
+    private static void discoverAscendance(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.get(player);
+        if (magic.knowsAscendance() || !player.getInventory().contains(new ItemStack(ModItems.HEART_OF_THE_FIRST_ARCANIST.get())) && !ModAdvancements.has(player, ModAdvancements.FIRST_ARCANIST)) return;
+        magic.discoverAscendance();
+        magic.discoverBeyond();
+        player.displayClientMessage(Component.translatable("message.ancientarcana.ascendance_discovered").withStyle(ChatFormatting.GOLD), false);
+        SpellFx.sound(player.serverLevel(), player.position(), SoundEvents.BOOK_PAGE_TURN, 1, 0.5f);
+        SpellEngine.sync(player);
     }
 
     /** Having held the three Cores, whoever won them, is what opens the last chapter of the grimoire. */
