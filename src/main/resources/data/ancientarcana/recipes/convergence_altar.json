@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["OEO", "LDS", "OOO"],
+  "key": { "O": { "item": "minecraft:obsidian" }, "E": { "item": "ancientarcana:elemental_crystal" }, "L": { "item": "ancientarcana:radiant_crystal" }, "S": { "item": "ancientarcana:soul_crystal" }, "D": { "item": "minecraft:diamond_block" } },
+  "result": { "item": "ancientarcana:convergence_altar", "count": 1 }
+}

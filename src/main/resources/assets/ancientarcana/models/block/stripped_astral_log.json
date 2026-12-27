@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ancientarcana:block/stripped_astral_log_top",
+    "side": "ancientarcana:block/stripped_astral_log"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "ancientarcana:block/convergence_bricks",
+    "side": "ancientarcana:block/convergence_bricks",
+    "top": "ancientarcana:block/convergence_bricks"
+  }
+}

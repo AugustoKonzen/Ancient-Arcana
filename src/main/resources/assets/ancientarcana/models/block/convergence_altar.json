@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "#side", "side": "ancientarcana:block/convergence_altar_side", "top": "ancientarcana:block/convergence_altar_top", "bottom": "ancientarcana:block/convergence_altar_bottom" },
+  "elements": [
+    { "from": [0,0,0], "to": [16,4,16], "faces": { "north": { "texture": "#side" }, "east": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "up": { "texture": "#top" }, "down": { "texture": "#bottom" } } },
+    { "from": [2,4,2], "to": [14,11,14], "faces": { "north": { "texture": "#side" }, "east": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "up": { "texture": "#top" }, "down": { "texture": "#bottom" } } },
+    { "from": [0,11,0], "to": [16,15,16], "faces": { "north": { "texture": "#side" }, "east": { "texture": "#side" }, "south": { "texture": "#side" }, "west": { "texture": "#side" }, "up": { "texture": "#top" }, "down": { "texture": "#bottom" } } }
+  ]
+}

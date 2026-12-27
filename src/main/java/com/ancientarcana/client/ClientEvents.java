@@ -95,6 +95,7 @@ public final class ClientEvents {
     }
 
     private static boolean shouldCast(Minecraft mc, LocalPlayer player) {
+        if (sharesUseKey(mc) && GhostStructure.takesClicks()) return false; // the click is for the projection
         if (!CastingFocus.canCast(player) || player.isHandsBusy() || MagicCapability.get(player).selected() == null) return false;
         // Sneaking leaves the button to the ability of the staff.
         if (sharesUseKey(mc) && player.isSecondaryUseActive() && (player.getMainHandItem().getItem() instanceof DawncallerItem || player.getMainHandItem().getItem() instanceof LichStaffItem)) return false;
@@ -107,7 +108,8 @@ public final class ClientEvents {
         if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
             BlockState state = player.level().getBlockState(blockHit.getBlockPos());
             boolean scriptorium = state.is(com.ancientarcana.registry.ModBlocks.ANCIENT_SCRIPTORIUM.get());
-            return scriptorium || !player.isSecondaryUseActive() && isInteractive(state);
+            boolean altar = state.is(com.ancientarcana.registry.BeyondBlocks.CONVERGENCE_ALTAR.get()) && player.getMainHandItem().isEmpty();
+            return scriptorium || altar || !player.isSecondaryUseActive() && isInteractive(state);
         }
         if (hit instanceof EntityHitResult entityHit && !player.isSecondaryUseActive()) {
             Entity entity = entityHit.getEntity();

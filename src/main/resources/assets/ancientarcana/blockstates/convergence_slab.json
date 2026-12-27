@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ancientarcana:block/convergence_slab"
+    },
+    "type=double": {
+      "model": "ancientarcana:block/convergence_bricks"
+    },
+    "type=top": {
+      "model": "ancientarcana:block/convergence_slab_top"
+    }
+  }
+}

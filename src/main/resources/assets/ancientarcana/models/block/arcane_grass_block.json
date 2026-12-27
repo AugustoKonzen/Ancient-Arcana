@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_bottom_top", "textures": { "top": "ancientarcana:block/arcane_grass_block_top", "side": "ancientarcana:block/arcane_grass_block_side", "bottom": "ancientarcana:block/astral_soil" } }

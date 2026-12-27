@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["##", "##"],
+  "key": { "#": { "item": "ancientarcana:stripped_astral_log" } },
+  "result": { "item": "ancientarcana:stripped_astral_wood", "count": 3 }
+}

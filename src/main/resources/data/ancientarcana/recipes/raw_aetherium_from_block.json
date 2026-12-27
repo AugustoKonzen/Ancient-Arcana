@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:raw_aetherium_block" } ],
+  "result": { "item": "ancientarcana:raw_aetherium", "count": 9 }
+}

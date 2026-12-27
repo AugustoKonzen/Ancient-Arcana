@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["#", "#"],
+  "key": { "#": { "item": "ancientarcana:arcane_stone_brick_slab" } },
+  "result": { "item": "ancientarcana:chiseled_arcane_stone_bricks", "count": 1 }
+}

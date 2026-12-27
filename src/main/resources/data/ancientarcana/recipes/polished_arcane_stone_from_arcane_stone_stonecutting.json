@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "ancientarcana:arcane_stone" },
+  "result": "ancientarcana:polished_arcane_stone",
+  "count": 1
+}

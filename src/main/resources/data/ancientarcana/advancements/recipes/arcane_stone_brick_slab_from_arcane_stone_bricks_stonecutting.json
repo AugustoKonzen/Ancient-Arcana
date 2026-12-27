@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": ["ancientarcana:arcane_stone_bricks"] } ] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "ancientarcana:arcane_stone_brick_slab_from_arcane_stone_bricks_stonecutting" }
+    }
+  },
+  "requirements": [["has_material", "has_the_recipe"]],
+  "rewards": { "recipes": ["ancientarcana:arcane_stone_brick_slab_from_arcane_stone_bricks_stonecutting"] }
+}

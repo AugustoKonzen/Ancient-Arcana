@@ -1,0 +1,24 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 2112120,
+    "fog_color": 5263500,
+    "water_color": 4887768,
+    "water_fog_color": 1315387,
+    "grass_color": 6201264,
+    "foliage_color": 6201264,
+    "particle": { "options": { "type": "minecraft:end_rod" }, "probability": 0.0012 },
+    "mood_sound": { "sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 }
+  },
+  "creature_spawn_probability": 0.05,
+  "spawners": {
+    "creature": [],
+    "monster": [{ "type": "minecraft:zombie", "weight": 90, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:skeleton", "weight": 80, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:spider", "weight": 70, "minCount": 1, "maxCount": 2 }, { "type": "minecraft:enderman", "weight": 45, "minCount": 1, "maxCount": 2 }],
+    "ambient": [], "axolotls": [], "misc": [], "underground_water_creature": [], "water_ambient": [], "water_creature": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [[], [], ["ancientarcana:floating_rocks_highlands"], [], [], [], ["ancientarcana:ore_arcanium", "ancientarcana:ore_arcanium_highlands", "ancientarcana:ore_aetherium", "ancientarcana:ore_aetherium_rich"], ["ancientarcana:cave_crystals", "ancientarcana:crystal_spires_highlands"], ["ancientarcana:waterfall"], ["ancientarcana:surface_crystals"]]
+}

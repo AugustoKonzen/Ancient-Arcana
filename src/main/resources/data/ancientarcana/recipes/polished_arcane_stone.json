@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["##", "##"],
+  "key": { "#": { "item": "ancientarcana:arcane_stone_bricks" } },
+  "result": { "item": "ancientarcana:polished_arcane_stone", "count": 4 }
+}

@@ -1,11 +1,13 @@
 package com.ancientarcana.registry;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.beyond.ReturnSigilItem;
 import com.ancientarcana.elemental.Affinity;
 import com.ancientarcana.item.AncientGrimoireItem;
 import com.ancientarcana.item.AncientSpellGloveItem;
 import com.ancientarcana.item.PrimordialOfferingItem;
 import com.ancientarcana.item.AncientThomeItem;
+import com.ancientarcana.item.AstralBoatItem;
 import com.ancientarcana.item.NecroticOfferingItem;
 import com.ancientarcana.item.SacredOfferingItem;
 import com.ancientarcana.item.armor.ElementalArmorItem;
@@ -22,10 +24,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -61,7 +66,7 @@ public final class ModItems {
     public static final Map<Affinity, RegistryObject<Item>> ESSENCES = new EnumMap<>(Affinity.class);
     public static final RegistryObject<Item> ELEMENTAL_CRYSTAL;
     public static final RegistryObject<Item> ELEMENTAL_FRAGMENT;
-    /** Proof of victory over The Primordial. It has no use yet. */
+    /** Proof of victory over The Primordial, and one of the three hearts of the Arcane Convergence. */
     public static final RegistryObject<Item> PRIMORDIAL_CORE;
 
     /** Brings The Primordial back at the altar of its chamber. */
@@ -84,7 +89,7 @@ public final class ModItems {
     public static final RegistryObject<Item> SACRED_FEATHER = material("sacred_feather", Rarity.RARE);
     public static final RegistryObject<Item> SANCTIFIED_FRAGMENT = material("sanctified_fragment", Rarity.RARE);
     public static final RegistryObject<Item> RADIANT_CRYSTAL = material("radiant_crystal", Rarity.EPIC);
-    /** Proof of victory over the Fallen Archangel. It has no use yet. */
+    /** Proof of victory over the Fallen Archangel, and one of the three hearts of the Arcane Convergence. */
     public static final RegistryObject<Item> RADIANT_CORE = core("radiant_core");
     public static final RegistryObject<SacredOfferingItem> SACRED_OFFERING = ITEMS.register("sacred_offering",
             () -> new SacredOfferingItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
@@ -105,7 +110,7 @@ public final class ModItems {
     public static final RegistryObject<Item> CURSED_BONE = material("cursed_bone", Rarity.RARE);
     public static final RegistryObject<Item> NECROTIC_FRAGMENT = material("necrotic_fragment", Rarity.RARE);
     public static final RegistryObject<Item> SOUL_CRYSTAL = material("soul_crystal", Rarity.EPIC);
-    /** Proof of victory over the Ancient Lich. It has no use yet. */
+    /** Proof of victory over the Ancient Lich, and one of the three hearts of the Arcane Convergence. */
     public static final RegistryObject<Item> SOUL_CORE = core("soul_core");
     public static final RegistryObject<NecroticOfferingItem> NECROTIC_OFFERING = ITEMS.register("necrotic_offering",
             () -> new NecroticOfferingItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()));
@@ -118,6 +123,19 @@ public final class ModItems {
 
     /** Necromancer Armor, from head to feet. */
     public static final Map<ArmorItem.Type, RegistryObject<NecromancerArmorItem>> NECROMANCER_ARMOR = new EnumMap<>(ArmorItem.Type.class);
+
+    // --- The Arcane Beyond
+
+    /** Spent, with the three Cores, by the Arcane Convergence. */
+    public static final RegistryObject<Item> ARCANE_CATALYST = material("arcane_catalyst", Rarity.EPIC);
+    public static final RegistryObject<Item> ARCANE_SHARD = material("arcane_shard", Rarity.COMMON);
+    public static final RegistryObject<Item> RAW_ARCANIUM = material("raw_arcanium", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> ARCANIUM_INGOT = material("arcanium_ingot", Rarity.UNCOMMON);
+    public static final RegistryObject<Item> RAW_AETHERIUM = material("raw_aetherium", Rarity.RARE);
+    public static final RegistryObject<Item> AETHERIUM_INGOT = material("aetherium_ingot", Rarity.RARE);
+    public static final RegistryObject<ReturnSigilItem> RETURN_SIGIL = ITEMS.register("return_sigil", () -> new ReturnSigilItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<AstralBoatItem> ASTRAL_BOAT = ITEMS.register("astral_boat", () -> new AstralBoatItem(false, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<AstralBoatItem> ASTRAL_CHEST_BOAT = ITEMS.register("astral_chest_boat", () -> new AstralBoatItem(true, new Item.Properties().stacksTo(1)));
 
     /** Items without special behaviour, in the order of the creative tab. */
     private static final List<RegistryObject<? extends Item>> TEMPLE = new ArrayList<>();
@@ -170,6 +188,13 @@ public final class ModItems {
         egg("grave_stalker", ModEntities.GRAVE_STALKER, 0x17141F, 0x8E4BD8);
         egg("bone_colossus", ModEntities.BONE_COLOSSUS, 0xD8D0B8, 0x4B4458);
         egg("ancient_lich", ModEntities.ANCIENT_LICH, 0x1C1228, 0xC79BFF);
+
+        TEMPLE.addAll(List.of(ARCANE_CATALYST, ARCANE_SHARD, RAW_ARCANIUM, ARCANIUM_INGOT, RAW_AETHERIUM, AETHERIUM_INGOT, RETURN_SIGIL));
+        BeyondBlocks.WITH_ITEM.forEach(ModItems::block);
+        TEMPLE.add(ITEMS.register("astral_door", () -> new DoubleHighBlockItem(BeyondBlocks.ASTRAL_DOOR.get(), new Item.Properties())));
+        TEMPLE.add(ITEMS.register("astral_sign", () -> new SignItem(new Item.Properties().stacksTo(16), BeyondBlocks.ASTRAL_SIGN.get(), BeyondBlocks.ASTRAL_WALL_SIGN.get())));
+        TEMPLE.add(ITEMS.register("astral_hanging_sign", () -> new HangingSignItem(BeyondBlocks.ASTRAL_HANGING_SIGN.get(), BeyondBlocks.ASTRAL_WALL_HANGING_SIGN.get(), new Item.Properties().stacksTo(16))));
+        TEMPLE.addAll(List.of(ASTRAL_BOAT, ASTRAL_CHEST_BOAT));
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()

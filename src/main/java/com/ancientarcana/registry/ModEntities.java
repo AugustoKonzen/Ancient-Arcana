@@ -75,6 +75,13 @@ public final class ModEntities {
         }
     }
 
+    // --- The Arcane Beyond
+
+    public static final RegistryObject<EntityType<AstralBoat>> ASTRAL_BOAT = ENTITIES.register("astral_boat",
+            () -> EntityType.Builder.<AstralBoat>of(AstralBoat::new, MobCategory.MISC).sized(1.375f, 0.5625f).clientTrackingRange(10).build("astral_boat"));
+    public static final RegistryObject<EntityType<AstralBoat.WithChest>> ASTRAL_CHEST_BOAT = ENTITIES.register("astral_chest_boat",
+            () -> EntityType.Builder.<AstralBoat.WithChest>of(AstralBoat.WithChest::new, MobCategory.MISC).sized(1.375f, 0.5625f).clientTrackingRange(10).build("astral_chest_boat"));
+
     private ModEntities() {}
 
     private static <T extends Mob> RegistryObject<EntityType<T>> monster(String name, EntityType.EntityFactory<T> factory, float width, float height) {

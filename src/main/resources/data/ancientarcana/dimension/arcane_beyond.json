@@ -1,0 +1,16 @@
+{
+  "type": "ancientarcana:arcane_beyond",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "ancientarcana:arcane_beyond",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        { "biome": "ancientarcana:astral_plains", "parameters": { "temperature": -0.75, "humidity": 0, "continentalness": 0, "erosion": 0, "weirdness": 0, "depth": 0, "offset": 0 } },
+        { "biome": "ancientarcana:luminous_grove", "parameters": { "temperature": -0.25, "humidity": 0, "continentalness": 0, "erosion": 0, "weirdness": 0, "depth": 0, "offset": 0 } },
+        { "biome": "ancientarcana:shattered_highlands", "parameters": { "temperature": 0.25, "humidity": 0, "continentalness": 0, "erosion": 0, "weirdness": 0, "depth": 0, "offset": 0 } },
+        { "biome": "ancientarcana:twilight_basin", "parameters": { "temperature": 0.75, "humidity": 0, "continentalness": 0, "erosion": 0, "weirdness": 0, "depth": 0, "offset": 0 } }
+      ]
+    }
+  }
+}

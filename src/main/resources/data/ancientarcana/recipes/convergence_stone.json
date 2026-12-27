@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["OAO", "AQA", "OAO"],
+  "key": { "O": { "item": "minecraft:obsidian" }, "A": { "item": "minecraft:amethyst_shard" }, "Q": { "item": "minecraft:quartz_block" } },
+  "result": { "item": "ancientarcana:convergence_stone", "count": 4 }
+}

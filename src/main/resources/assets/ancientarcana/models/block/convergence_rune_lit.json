@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_bottom_top", "textures": { "top": "ancientarcana:block/convergence_rune_lit", "side": "ancientarcana:block/convergence_rune_lit", "bottom": "ancientarcana:block/convergence_altar_bottom" } }

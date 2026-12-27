@@ -30,6 +30,8 @@ public final class AncientArcana {
         ModEffects.EFFECTS.register(modBus);
         ModEnchantments.ENCHANTMENTS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        ModWorldgen.DENSITY.register(modBus);
+        ModWorldgen.FEATURES.register(modBus);
         ModStructures.TYPES.register(modBus);
         ModStructures.PIECES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);

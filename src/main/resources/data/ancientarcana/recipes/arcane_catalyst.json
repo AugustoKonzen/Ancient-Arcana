@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["EDL", "ANA", "LDE"],
+  "key": { "E": { "item": "ancientarcana:elemental_crystal" }, "D": { "item": "ancientarcana:soul_crystal" }, "L": { "item": "ancientarcana:radiant_crystal" }, "A": { "item": "minecraft:amethyst_shard" }, "N": { "item": "minecraft:nether_star" } },
+  "result": { "item": "ancientarcana:arcane_catalyst", "count": 1 }
+}

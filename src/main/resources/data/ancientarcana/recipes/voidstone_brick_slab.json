@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["###"],
+  "key": { "#": { "item": "ancientarcana:voidstone_bricks" } },
+  "result": { "item": "ancientarcana:voidstone_brick_slab", "count": 6 }
+}

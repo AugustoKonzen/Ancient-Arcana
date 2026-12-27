@@ -1,12 +1,15 @@
 package com.ancientarcana.event;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.beyond.CorePedestalBlockEntity;
 import com.ancientarcana.block.ScriptoriumBlock;
 import com.ancientarcana.item.weapon.AbilityWeaponItem;
 import com.ancientarcana.magic.*;
+import com.ancientarcana.registry.BeyondBlocks;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.spell.Spells;
 import com.ancientarcana.spell.darkness.RaiseDeadSpell;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +30,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /** Life cycle of the player's magic state and head catalysts. */
 @Mod.EventBusSubscriber(modid = AncientArcana.MOD_ID)
@@ -97,7 +101,22 @@ public final class PlayerEvents {
             // The game lets the health stay over a maximum that went down.
             if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
             SpellEngine.tick(player);
+            if (player.tickCount % 20 == 0) discoverHearts(player);
         } else MagicCapability.get(event.player).tickCooldowns(); // client-side prediction for the HUD
+    }
+
+    /** Having held the three Cores, whoever won them, is what opens the last chapter of the grimoire. */
+    private static void discoverHearts(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.get(player);
+        if (magic.knowsBeyond()) return;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!CorePedestalBlockEntity.isCore(stack) || !magic.discoverHeart(ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath())) continue;
+            player.displayClientMessage(Component.translatable("message.ancientarcana.beyond_discovered").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            SpellFx.sound(player.serverLevel(), player.position(), SoundEvents.BOOK_PAGE_TURN, 1, 0.7f);
+            SpellEngine.sync(player);
+            return;
+        }
     }
 
     @SubscribeEvent
@@ -112,6 +131,11 @@ public final class PlayerEvents {
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (state.is(ModBlocks.ANCIENT_SCRIPTORIUM.get()) && state.getValue(ScriptoriumBlock.HAS_GRIMOIRE)) {
             // Sneaking with an item in hand normally skips the block; taking the book back must always work.
+            event.setUseBlock(Event.Result.ALLOW);
+            return;
+        }
+        if (state.is(BeyondBlocks.CONVERGENCE_ALTAR.get()) && event.getEntity().getMainHandItem().isEmpty()) {
+            // Sneaking with an empty hand begins the ritual, whatever the other hand holds.
             event.setUseBlock(Event.Result.ALLOW);
             return;
         }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["##", "##"],
+  "key": { "#": { "item": "ancientarcana:convergence_stone" } },
+  "result": { "item": "ancientarcana:convergence_bricks", "count": 4 }
+}

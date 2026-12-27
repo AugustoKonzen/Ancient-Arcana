@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["###", "###"],
+  "key": { "#": { "item": "ancientarcana:arcane_stone_bricks" } },
+  "result": { "item": "ancientarcana:arcane_stone_brick_wall", "count": 6 }
+}

@@ -21,6 +21,7 @@ O Gradle baixa o JDK 17 sozinho se ele não estiver instalado.
 | `config` | Todos os números de balanceamento |
 | `registry`, `item`, `block`, `entity`, `effect`, `enchantment` | Conteúdo registrado no jogo |
 | `worldgen` | Ancient Mage Tower, Elemental Temple, Ruined Sanctuary e Forgotten Crypt |
+| `beyond` | The Arcane Beyond: ritual da Convergence (`ConvergenceStructure`), portais persistentes (`RiftData`), travessia (`RiftTravel`) e blocos; `beyond/worldgen` tem o terreno das ilhas e as features |
 | `elemental` | Os cinco elementos do templo e o que cada um faz |
 | `event`, `network`, `client` | Eventos, pacotes, telas, HUD e renderização |
 | `gametest` | Testes automatizados |
@@ -29,6 +30,16 @@ O Gradle baixa o JDK 17 sozinho se ele não estiver instalado.
 
 Os valores ficam em `saves/<mundo>/serverconfig/ancientarcana-server.toml` (ou `world/serverconfig` em servidores) e são
 sincronizados com os clientes. O grimório e as telas leem os mesmos valores.
+
+## The Arcane Beyond
+
+A dimensão `ancientarcana:arcane_beyond` é aberta pela Arcane Convergence, explicada no último capítulo do grimoire. Ele aparece depois de o jogador ter segurado os três Cores, ou de ver um ritual ser concluído (no criativo, sempre). O botão "Mostrar no mundo" projeta a estrutura e acompanha a construção.
+
+O ritual usa um altar circular de 11x11 (`ConvergenceStructure.CIRCLE`, a mesma definição para o ritual, a projeção e as plantas do grimoire): um Core em cada pedestal, um Arcane Catalyst no altar e, agachado com a mão vazia, um toque no altar. Leva 12 segundos, e os quatro itens só são consumidos quando a fenda se abre. Portais feitos com a antiga moldura (`ConvergenceStructure.FRAME`) continuam funcionando: os salvos sem o campo `Shape` são lidos assim, e construir o círculo em volta do mesmo altar os converte sem novo custo. O círculo pode estar virado para qualquer lado, e os Cores podem ficar em qualquer ordem. Quebrar o altar encerra o portal dos dois lados; quebrar outro bloco só fecha a fenda. O lado do Beyond ainda usa a moldura. Enquanto a fenda puxa um jogador, `RiftTravel` avisa o cliente dele (`RiftPacket`), e `RiftSight` desenha e toca o efeito da travessia.
+
+- Biomas, minérios e árvores: `data/ancientarcana/worldgen`. A forma dos continentes fica em `IslandTerrain`.
+- Para visitar sem o ritual: `/execute in ancientarcana:arcane_beyond run tp @s 0 200 0` (voando).
+- `BeyondTerrainTests` mede o terreno em 6 seeds e escreve os números no log, em linhas que começam com `BEYOND`.
 
 ## Adicionar um feitiço
 

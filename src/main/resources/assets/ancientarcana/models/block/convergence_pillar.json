@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_column", "textures": { "end": "ancientarcana:block/convergence_pillar_top", "side": "ancientarcana:block/convergence_pillar_side" } }

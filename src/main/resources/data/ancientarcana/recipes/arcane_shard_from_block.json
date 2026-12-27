@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:arcane_crystal_block" } ],
+  "result": { "item": "ancientarcana:arcane_shard", "count": 9 }
+}

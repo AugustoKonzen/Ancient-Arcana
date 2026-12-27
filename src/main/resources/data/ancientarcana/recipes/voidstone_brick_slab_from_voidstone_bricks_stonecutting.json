@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "ancientarcana:voidstone_bricks" },
+  "result": "ancientarcana:voidstone_brick_slab",
+  "count": 2
+}

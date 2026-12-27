@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "ancientarcana:astral_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "ancientarcana:astral_planks"
+  }
+}

@@ -1,17 +1,25 @@
 package com.ancientarcana.client.screen;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.beyond.ConvergenceStructure;
+import com.ancientarcana.client.GhostStructure;
 import com.ancientarcana.client.screen.GrimoireBook.Category;
 import com.ancientarcana.client.screen.GrimoireBook.Entry;
 import com.ancientarcana.client.screen.GrimoireBook.Icon;
 import com.ancientarcana.magic.MagicCapability;
 import com.ancientarcana.magic.PlayerMagic;
 import com.ancientarcana.spell.Spell;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.math.Axis;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +42,7 @@ public final class GrimoireScreen extends Screen {
     private static final ResourceLocation TEXTURE = AncientArcana.id("textures/gui/grimoire.png");
     private static final int W = 292, H = 196, PAGE_W = 116, PAGE_H = 154, PAGE_Y = 18, LEFT_PAGE = 18, RIGHT_PAGE = 158, RIBBON = 30;
     private static final int INK = 0xFF3A2414, HEADING = 0xFF5B1A8C, HOVER = 0xFFA050E0, FADED = 0xFF8A7050;
-    private static final String HOME = "home", CATEGORY = "category/", ENTRY = "entry/";
+    private static final String HOME = "home", CATEGORY = "category/", ENTRY = "entry/", GHOST = "ghost";
 
     /** What is open: the cover, a category (the index is one) or an entry, and which pair of pages of it. */
     private record View(String target, int spread) {}
@@ -103,6 +111,17 @@ public final class GrimoireScreen extends Screen {
         if (view.target.equals(HOME)) return;
         show(HISTORY.isEmpty() ? new View(HOME, 0) : HISTORY.pop());
         pageSound();
+    }
+
+    /** Starts the projection of the structure, or ends the one there is. */
+    private void project() {
+        pageSound();
+        if (GhostStructure.isActive()) {
+            GhostStructure.stop();
+            return;
+        }
+        GhostStructure.start();
+        onClose();
     }
 
     private boolean canTurn(int by) { return view.spread + by >= 0 && (view.spread + by) * 2 < pages.size(); }
@@ -179,6 +198,9 @@ public final class GrimoireScreen extends Screen {
             else if (part instanceof GrimoireBook.Link link) add(new Line(fit(link.text(), PAGE_W - 11), 11, link.entry()));
             else if (part instanceof GrimoireBook.ItemRow row) items(row.stacks());
             else if (part instanceof GrimoireBook.Recipe recipe) recipe(recipe.id());
+            else if (part instanceof GrimoireBook.Centered centered) add(new Centered(centered.text()));
+            else if (part instanceof GrimoireBook.Plan plan) add(new Plan(plan.y()));
+            else if (part instanceof GrimoireBook.Structure) add(new Structure());
             else if (part instanceof GrimoireBook.Portrait portrait) add(new Portrait(portrait.spell()));
             else if (part instanceof GrimoireBook.PageBreak) newPage();
         }
@@ -235,7 +257,7 @@ public final class GrimoireScreen extends Screen {
             if (recipe.getIngredients().size() > 9) return;
             // Shapeless recipes may leave part of the grid empty.
             NonNullList<Ingredient> grid = NonNullList.withSize(9, Ingredient.EMPTY);
-            for (int i = 0; i < recipe.getIngredients().size(); i++) grid.set(i, recipe.getIngredients().get(i));
+            for (int i = 0; i < recipe.getIngredients().size(); i++) grid.set(recipe instanceof net.minecraftforge.common.crafting.IShapedRecipe<?> shaped ? i / shaped.getRecipeWidth() * 3 + i % shaped.getRecipeWidth() : i, recipe.getIngredients().get(i));
             add(new Crafting(grid, recipe.getResultItem(minecraft.level.registryAccess())));
             add(new Space(4));
         });
@@ -347,6 +369,98 @@ public final class GrimoireScreen extends Screen {
             sprite(g, x + 70, y + 23, 280, 200, 18, 10);
             slot(g, result, x + 91, y + 19, mouseX, mouseY);
         }
+    }
+
+    private final class Centered extends Block {
+        private final Component text;
+
+        Centered(Component text) {
+            super(9);
+            this.text = text;
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) { g.drawString(font, text, x + (PAGE_W - font.width(text)) / 2, y, INK, false); }
+    }
+
+    /** A layer of the Arcane Convergence from above, with the entrance at the bottom. The same definition the ritual checks. */
+    private final class Plan extends Block {
+        private static final int CELL = 10;
+        private final int layer;
+
+        Plan(int layer) {
+            super(11 * CELL + 3);
+            this.layer = layer;
+        }
+
+        private static ResourceLocation texture(ConvergenceStructure.Kind kind) {
+            return AncientArcana.id("textures/block/" + switch (kind) {
+                case ALTAR -> "convergence_altar_top";
+                case PEDESTAL -> "core_pedestal_top";
+                case STONE -> "convergence_stone";
+                case BRICKS, SLAB -> "convergence_bricks";
+                case RUNE -> "convergence_rune_lit";
+                case PILLAR -> "convergence_pillar_top";
+            } + ".png");
+        }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            int left = x + (PAGE_W - 11 * CELL) / 2;
+            for (int i = 0; i <= 11; i++) {
+                g.fill(left + i * CELL, y, left + i * CELL + 1, y + 11 * CELL + 1, 0x30805030);
+                g.fill(left, y + i * CELL, left + 11 * CELL + 1, y + i * CELL + 1, 0x30805030);
+            }
+            for (BlockPos rift : ConvergenceStructure.CIRCLE.interior()) if (rift.getY() == layer) {
+                int cx = left + (rift.getX() + 5) * CELL, cy = y + (rift.getZ() + 5) * CELL;
+                g.fill(cx + 1, cy + 1, cx + CELL, cy + CELL, 0x909A4DFF);
+                if (over(mouseX, mouseY, cx, cy, CELL, CELL)) tooltip = List.of(Component.translatable("grimoire.ancientarcana.circle.rift"));
+            }
+            for (ConvergenceStructure.Part part : ConvergenceStructure.CIRCLE.parts()) {
+                if (part.offset().getY() != layer) continue;
+                int cx = left + (part.offset().getX() + 5) * CELL, cy = y + (part.offset().getZ() + 5) * CELL;
+                g.blit(texture(part.kind()), cx + 1, cy + 1, CELL - 1, CELL - 1, 0, 0, 16, 16, 16, 16);
+                if (!over(mouseX, mouseY, cx, cy, CELL, CELL)) continue;
+                g.fill(cx + 1, cy + 1, cx + CELL, cy + CELL, 0x60FFFFFF);
+                tooltip = List.of(part.kind().block().getName());
+            }
+        }
+    }
+
+    /** The Arcane Convergence, turning slowly, over the button that projects it. */
+    private final class Structure extends Block {
+        private static final int VIEW = 74;
+
+        Structure() { super(VIEW + 16); }
+
+        @Override void draw(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+            g.fill(x, y, x + PAGE_W, y + VIEW, 0xFF6B4A1E);
+            g.fillGradient(x + 1, y + 1, x + PAGE_W - 1, y + VIEW - 1, 0xFF8F7AB8, 0xFF5A4680);
+            g.flush();
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x + PAGE_W / 2f, y + VIEW / 2f + 4, 150);
+            pose.scale(6.6f, -6.6f, 6.6f);
+            pose.mulPose(Axis.XP.rotationDegrees(32));
+            pose.mulPose(Axis.YP.rotationDegrees(net.minecraft.Util.getMillis() / 40 % 360));
+            pose.translate(-0.5, 0, -0.5);
+            var blocks = Minecraft.getInstance().getBlockRenderer();
+            Lighting.setupForFlatItems();
+            for (ConvergenceStructure.Part part : ConvergenceStructure.CIRCLE.parts()) {
+                BlockPos pos = ConvergenceStructure.CIRCLE.at(BlockPos.ZERO, Direction.NORTH, part.offset());
+                pose.pushPose();
+                pose.translate(pos.getX(), pos.getY(), pos.getZ());
+                blocks.renderSingleBlock(part.state(Direction.NORTH), pose, g.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+            g.flush();
+            Lighting.setupFor3DItems();
+            pose.popPose();
+
+            boolean hover = over(mouseX, mouseY, x, y + VIEW + 1, PAGE_W, 13);
+            g.fill(x, y + VIEW + 1, x + PAGE_W, y + VIEW + 14, hover ? 0xFF6A25A8 : 0xFF2A1238);
+            g.drawCenteredString(font, Component.translatable("grimoire.ancientarcana." + (GhostStructure.isActive() ? "hide_ghost" : "show_ghost")), x + PAGE_W / 2, y + VIEW + 4, 0xFFFFD24A);
+        }
+
+        @Override String click(int x, int y, double mouseX, double mouseY) { return over(mouseX, mouseY, x, y, PAGE_W, height) ? GHOST : null; }
     }
 
     private final class Portrait extends Block {
@@ -605,6 +719,10 @@ public final class GrimoireScreen extends Screen {
                 int y = top + PAGE_Y;
                 for (Block block : pages.get(index)) {
                     String target = block.click(pageX(side), y, mx, my);
+                    if (GHOST.equals(target)) {
+                        project();
+                        return true;
+                    }
                     if (target != null) {
                         open(target);
                         return true;

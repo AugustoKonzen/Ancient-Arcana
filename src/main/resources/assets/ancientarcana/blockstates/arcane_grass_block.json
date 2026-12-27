@@ -1,0 +1,1 @@
+{ "variants": { "": [ { "model": "ancientarcana:block/arcane_grass_block" }, { "model": "ancientarcana:block/arcane_grass_block", "y": 90 }, { "model": "ancientarcana:block/arcane_grass_block", "y": 180 }, { "model": "ancientarcana:block/arcane_grass_block", "y": 270 } ] } }

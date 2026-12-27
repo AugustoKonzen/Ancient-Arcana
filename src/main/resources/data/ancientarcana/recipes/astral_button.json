@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    {
+      "item": "ancientarcana:astral_planks"
+    }
+  ],
+  "result": {
+    "item": "ancientarcana:astral_button"
+  }
+}

@@ -55,6 +55,9 @@ public final class PlayerMagic {
     private final Set<String> catalysts = new TreeSet<>();
     @Nullable private ResourceLocation selected;
     private float shield;
+    /** Hearts of the three schools that have been in the hands of the player. */
+    private final Set<String> hearts = new TreeSet<>();
+    private boolean beyond;
 
     // --- transient, server only
     @Nullable public Channel channel;
@@ -123,6 +126,15 @@ public final class PlayerMagic {
     public float shield() { return shield; }
     public void setShield(float value) { shield = Math.max(0, value); }
 
+    // ------------------------------------------------------------------ discoveries
+
+    /** Whether the grimoire tells about The Arcane Beyond. */
+    public boolean knowsBeyond() { return beyond; }
+    /** @return true if it was not known before */
+    public boolean discoverBeyond() { return !beyond && (beyond = true); }
+    /** The third different one reveals The Arcane Beyond. @return true if it just did */
+    public boolean discoverHeart(String core) { return hearts.add(core) && hearts.size() >= 3 && discoverBeyond(); }
+
     // ------------------------------------------------------------------ persistence
 
     public CompoundTag save() {
@@ -140,6 +152,10 @@ public final class PlayerMagic {
         tag.put("Catalysts", heads);
         if (selected != null) tag.putString("Selected", selected.toString());
         tag.putFloat("Shield", shield);
+        ListTag found = new ListTag();
+        hearts.forEach(h -> found.add(StringTag.valueOf(h)));
+        tag.put("Hearts", found);
+        tag.putBoolean("Beyond", beyond);
         return tag;
     }
 
@@ -161,5 +177,8 @@ public final class PlayerMagic {
         for (Tag entry : tag.getList("Catalysts", Tag.TAG_STRING)) catalysts.add(entry.getAsString());
         selected = tag.contains("Selected") ? ResourceLocation.tryParse(tag.getString("Selected")) : null;
         shield = tag.getFloat("Shield");
+        hearts.clear();
+        for (Tag entry : tag.getList("Hearts", Tag.TAG_STRING)) hearts.add(entry.getAsString());
+        beyond = tag.getBoolean("Beyond");
     }
 }

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:arcanium_block" } ],
+  "result": { "item": "ancientarcana:arcanium_ingot", "count": 9 }
+}

@@ -1,0 +1,1 @@
+{ "variants": { "axis=x": { "model": "ancientarcana:block/convergence_pillar", "x": 90, "y": 90 }, "axis=y": { "model": "ancientarcana:block/convergence_pillar" }, "axis=z": { "model": "ancientarcana:block/convergence_pillar", "x": 90 } } }

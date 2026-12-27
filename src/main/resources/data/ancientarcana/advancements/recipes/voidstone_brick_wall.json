@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": ["ancientarcana:voidstone_bricks"] } ] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "ancientarcana:voidstone_brick_wall" }
+    }
+  },
+  "requirements": [["has_material", "has_the_recipe"]],
+  "rewards": { "recipes": ["ancientarcana:voidstone_brick_wall"] }
+}

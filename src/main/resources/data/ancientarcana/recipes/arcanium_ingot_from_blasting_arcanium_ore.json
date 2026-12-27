@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": { "item": "ancientarcana:arcanium_ore" },
+  "result": "ancientarcana:arcanium_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

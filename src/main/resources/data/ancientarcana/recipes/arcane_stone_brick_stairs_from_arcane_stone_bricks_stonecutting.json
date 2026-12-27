@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": { "item": "ancientarcana:arcane_stone_bricks" },
+  "result": "ancientarcana:arcane_stone_brick_stairs",
+  "count": 1
+}

@@ -1,0 +1,8 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "ancientarcana:block/astral_door_bottom",
+    "top": "ancientarcana:block/astral_door_top"
+  }
+}

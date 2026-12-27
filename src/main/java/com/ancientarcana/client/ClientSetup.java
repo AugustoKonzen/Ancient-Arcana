@@ -10,6 +10,7 @@ import com.ancientarcana.client.model.SpiritModel;
 import com.ancientarcana.client.model.WispModel;
 import com.ancientarcana.client.particle.ArcaneParticle;
 import com.ancientarcana.client.render.*;
+import com.ancientarcana.registry.BeyondBlocks;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.item.AncientThomeItem;
 import com.ancientarcana.registry.ModEntities;
@@ -17,6 +18,9 @@ import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.registry.ModParticles;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
+import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -27,6 +31,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -62,8 +67,16 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void sky(RegisterDimensionSpecialEffectsEvent event) { event.register(AncientArcana.id("arcane_beyond"), new BeyondSky()); }
+
+    @SubscribeEvent
+    public static void woods(FMLClientSetupEvent event) { event.enqueueWork(() -> Sheets.addWoodType(BeyondBlocks.ASTRAL)); }
+
+    @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magic", new MagicHud());
+        event.registerAboveAll("projection", GhostStructure::renderHud);
+        event.registerBelowAll("rift", RiftSight::render);
         event.registerAboveAll("flash", ClientSenses::renderFlash);
     }
 
@@ -107,6 +120,12 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ANCIENT_LICH.get(), c -> new CryptMobRenderer<>(c, CryptModel.LICH, 1.2f, 0.7f));
         event.registerBlockEntityRenderer(ModBlocks.SCRIPTORIUM_ENTITY.get(), ScriptoriumRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.SARCOPHAGUS_ENTITY.get(), SarcophagusRenderer::new);
+        event.registerBlockEntityRenderer(BeyondBlocks.ALTAR_ENTITY.get(), ConvergenceAltarRenderer::new);
+        event.registerBlockEntityRenderer(BeyondBlocks.PEDESTAL_ENTITY.get(), CorePedestalRenderer::new);
+        event.registerBlockEntityRenderer(BeyondBlocks.SIGN_ENTITY.get(), SignRenderer::new);
+        event.registerBlockEntityRenderer(BeyondBlocks.HANGING_SIGN_ENTITY.get(), HangingSignRenderer::new);
+        event.registerEntityRenderer(ModEntities.ASTRAL_BOAT.get(), c -> new AstralBoatRenderer(c, false));
+        event.registerEntityRenderer(ModEntities.ASTRAL_CHEST_BOAT.get(), c -> new AstralBoatRenderer(c, true));
     }
 
     @SubscribeEvent

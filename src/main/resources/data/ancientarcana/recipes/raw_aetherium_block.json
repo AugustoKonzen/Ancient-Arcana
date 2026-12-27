@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["###", "###", "###"],
+  "key": { "#": { "item": "ancientarcana:raw_aetherium" } },
+  "result": { "item": "ancientarcana:raw_aetherium_block", "count": 1 }
+}

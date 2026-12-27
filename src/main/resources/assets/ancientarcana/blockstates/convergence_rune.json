@@ -1,0 +1,1 @@
+{ "variants": { "lit=false": { "model": "ancientarcana:block/convergence_rune" }, "lit=true": { "model": "ancientarcana:block/convergence_rune_lit" } } }

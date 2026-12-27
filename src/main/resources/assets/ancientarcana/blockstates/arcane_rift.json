@@ -1,0 +1,1 @@
+{ "variants": { "axis=x": { "model": "ancientarcana:block/arcane_rift_ns" }, "axis=z": { "model": "ancientarcana:block/arcane_rift_ew" } } }

@@ -1,0 +1,6 @@
+{ "variants": {
+  "facing=north": { "model": "ancientarcana:block/convergence_altar" },
+  "facing=east": { "model": "ancientarcana:block/convergence_altar", "y": 90 },
+  "facing=south": { "model": "ancientarcana:block/convergence_altar", "y": 180 },
+  "facing=west": { "model": "ancientarcana:block/convergence_altar", "y": 270 }
+} }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "ancientarcana:block/astral_planks",
+    "side": "ancientarcana:block/astral_planks",
+    "top": "ancientarcana:block/astral_planks"
+  }
+}

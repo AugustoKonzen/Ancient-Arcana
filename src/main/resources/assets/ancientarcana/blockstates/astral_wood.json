@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "ancientarcana:block/astral_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "ancientarcana:block/astral_wood"
+    },
+    "axis=z": {
+      "model": "ancientarcana:block/astral_wood",
+      "x": 90
+    }
+  }
+}

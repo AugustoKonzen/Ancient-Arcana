@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [ { "item": "ancientarcana:arcane_shard" }, { "item": "minecraft:ender_pearl" }, { "item": "ancientarcana:astral_planks" } ],
+  "result": { "item": "ancientarcana:return_sigil", "count": 1 }
+}

@@ -1,0 +1,24 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 1843036,
+    "fog_color": 4468846,
+    "water_color": 5984192,
+    "water_fog_color": 1315387,
+    "grass_color": 6972080,
+    "foliage_color": 6972080,
+    "particle": { "options": { "type": "minecraft:witch" }, "probability": 0.0012 },
+    "mood_sound": { "sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 }
+  },
+  "creature_spawn_probability": 0.05,
+  "spawners": {
+    "creature": [],
+    "monster": [{ "type": "minecraft:zombie", "weight": 90, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:skeleton", "weight": 80, "minCount": 1, "maxCount": 3 }, { "type": "minecraft:spider", "weight": 70, "minCount": 1, "maxCount": 2 }, { "type": "minecraft:enderman", "weight": 45, "minCount": 1, "maxCount": 2 }],
+    "ambient": [], "axolotls": [], "misc": [], "underground_water_creature": [], "water_ambient": [], "water_creature": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [[], ["ancientarcana:lake_basin"], [], [], [], [], ["ancientarcana:ore_arcanium", "ancientarcana:ore_aetherium", "ancientarcana:ore_aetherium_rich"], ["ancientarcana:cave_crystals", "ancientarcana:crystal_spires"], [], ["ancientarcana:surface_crystals", "ancientarcana:twilight_fern_basin"]]
+}

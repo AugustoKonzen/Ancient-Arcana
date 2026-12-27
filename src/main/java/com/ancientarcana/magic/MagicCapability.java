@@ -23,10 +23,12 @@ public final class MagicCapability {
 
     public static final class Provider implements ICapabilitySerializable<CompoundTag> {
         private final PlayerMagic magic = new PlayerMagic();
-        private final LazyOptional<PlayerMagic> optional = LazyOptional.of(() -> magic);
+        private LazyOptional<PlayerMagic> optional = LazyOptional.of(() -> magic);
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+            // Changing dimension invalidates the player and then brings it back; an invalid optional would never be valid again.
+            if (!optional.isPresent()) optional = LazyOptional.of(() -> magic);
             return MAGIC.orEmpty(cap, optional);
         }
 

@@ -1,6 +1,7 @@
 package com.ancientarcana.client.screen;
 
 import com.ancientarcana.AncientArcana;
+import com.ancientarcana.beyond.ConvergenceStructure;
 import com.ancientarcana.client.ClientSetup;
 import com.ancientarcana.config.AAConfig;
 import com.ancientarcana.elemental.Affinity;
@@ -9,6 +10,7 @@ import com.ancientarcana.item.armor.ElementalArmorItem;
 import com.ancientarcana.item.weapon.ActiveAbility;
 import com.ancientarcana.item.weapon.ElementalWeaponItem;
 import com.ancientarcana.magic.PlayerMagic;
+import com.ancientarcana.registry.BeyondBlocks;
 import com.ancientarcana.registry.ModBlocks;
 import com.ancientarcana.registry.ModItems;
 import com.ancientarcana.spell.School;
@@ -54,6 +56,8 @@ final class GrimoireBook {
     record Text(Component text) implements Part {}
     /** A short text, without space after it. */
     record Stat(Component text) implements Part {}
+    /** A line in the middle of the page. */
+    record Centered(Component text) implements Part {}
     record Heading(Component text) implements Part {}
     /** A line that opens another entry. */
     record Link(Component text, String entry) implements Part {}
@@ -61,6 +65,10 @@ final class GrimoireBook {
     record Recipe(ResourceLocation id) implements Part {}
     record Portrait(Spell spell) implements Part {}
     record PageBreak() implements Part {}
+    /** One layer of the Arcane Convergence seen from above. */
+    record Plan(int y) implements Part {}
+    /** The Arcane Convergence, turning, and the way to project it over the world. */
+    record Structure() implements Part {}
 
     /**
      * @param parent the category this one is a part of, or null for those on the cover
@@ -204,6 +212,8 @@ final class GrimoireBook {
                 .with(row(ModItems.DARK_ESSENCE.get(), ModItems.SOUL_SHARD.get(), ModItems.CURSED_BONE.get(), ModItems.NECROTIC_FRAGMENT.get(), ModItems.SOUL_CRYSTAL.get()))
                 .with(link("dark_materials")).with(link("soul_crystal"));
 
+        if (creative || magic.knowsBeyond()) beyond();
+
         category(INDEX, Icon.of(Items.SPYGLASS));
     }
 
@@ -236,6 +246,42 @@ final class GrimoireBook {
     }
 
     static String id(Spell spell) { return "spell/" + spell.id().getPath(); }
+
+    /** The last chapter, for those who have found the three hearts or seen them converge. */
+    private void beyond() {
+        Category beyond = category("beyond", Icon.of(BeyondBlocks.CONVERGENCE_ALTAR.get()));
+        Entry ritual = entry(beyond, "convergence", Icon.of(BeyondBlocks.CONVERGENCE_ALTAR.get())).text("convergence").with(new Structure()).with(new PageBreak())
+                .with(new Heading(Component.translatable("grimoire.ancientarcana.convergence.ritual")))
+                .with(row(ModItems.PRIMORDIAL_CORE.get(), ModItems.RADIANT_CORE.get(), ModItems.SOUL_CORE.get(), ModItems.ARCANE_CATALYST.get())).text("convergence.cores").text("convergence.catalyst").text("convergence.touch").text("convergence.time").text("convergence.where");
+        for (String entry : new String[]{"circle", "ghost", "catalyst", "altar", "pedestal", "circle_blocks", "rift"}) ritual.with(link(entry));
+
+        Entry circle = entry(beyond, "circle", Icon.of(BeyondBlocks.CONVERGENCE_RUNE.get())).text("circle").text("circle.facing").with(new PageBreak())
+                .with(new Heading(Component.translatable("grimoire.ancientarcana.circle.materials")))
+                .with(new ItemRow(java.util.Arrays.stream(ConvergenceStructure.Kind.values()).map(kind -> new ItemStack(kind.block())).toList()));
+        for (ConvergenceStructure.Kind kind : ConvergenceStructure.Kind.values()) circle.with(new Centered(Component.literal(ConvergenceStructure.CIRCLE.count(kind) + "\u00d7 ").append(kind.block().getName())));
+        circle.text("circle.pedestals").text("circle.free");
+        ConvergenceStructure.CIRCLE.parts().stream().mapToInt(p -> p.offset().getY()).distinct().sorted().forEach(y ->
+                circle.with(new PageBreak()).with(new Heading(Component.translatable("grimoire.ancientarcana.circle.layer" + (y + 3)))).with(new Plan(y)).with(new Centered(Component.translatable("grimoire.ancientarcana.circle.entrance"))));
+        circle.with(new PageBreak()).with(new Structure()).with(link("ghost")).with(link("circle_blocks"));
+        entry(beyond, "ghost", Icon.of(Items.ENDER_EYE)).text("ghost").text("ghost.height").text("ghost.progress").with(new Structure());
+        crafted(entry(beyond, "catalyst", Icon.of(ModItems.ARCANE_CATALYST.get())).with(row(ModItems.ARCANE_CATALYST.get())).text("catalyst"), "arcane_catalyst")
+                .with(link("crystal")).with(link("radiant_crystal")).with(link("soul_crystal")).with(link("convergence"));
+        crafted(entry(beyond, "altar", Icon.of(BeyondBlocks.CONVERGENCE_ALTAR.get())).with(row(BeyondBlocks.CONVERGENCE_ALTAR.get())).text("altar").text("altar.use"), "convergence_altar")
+                .with(link("crystal")).with(link("radiant_crystal")).with(link("soul_crystal")).with(link("convergence"));
+        crafted(entry(beyond, "pedestal", Icon.of(BeyondBlocks.CORE_PEDESTAL.get())).with(row(BeyondBlocks.CORE_PEDESTAL.get())).text("pedestal"), "core_pedestal").with(link("convergence"));
+        Entry blocks = crafted(entry(beyond, "circle_blocks", Icon.of(BeyondBlocks.CONVERGENCE_BRICKS.get()))
+                .with(row(BeyondBlocks.CONVERGENCE_STONE.get(), BeyondBlocks.CONVERGENCE_BRICKS.get(), BeyondBlocks.CONVERGENCE_RUNE.get(), BeyondBlocks.CONVERGENCE_PILLAR.get(), BeyondBlocks.CONVERGENCE_SLAB.get())).text("circle_blocks"), "convergence_stone");
+        for (String recipe : new String[]{"convergence_bricks", "convergence_rune", "convergence_pillar", "convergence_slab"}) blocks.with(new Recipe(AncientArcana.id(recipe)));
+        blocks.with(link("circle"));
+        entry(beyond, "rift", Icon.of(Items.ENDER_PEARL)).text("rift").text("rift.link").text("rift.repair").text("rift.altar").text("rift.old").text("rift.bound").with(link("sigil"));
+        crafted(entry(beyond, "sigil", Icon.of(ModItems.RETURN_SIGIL.get())).with(row(ModItems.RETURN_SIGIL.get())).text("sigil").text("sigil.where"), "return_sigil").with(link("rift"));
+        entry(beyond, "lands", Icon.of(BeyondBlocks.ARCANE_GRASS_BLOCK.get())).text("lands").text("lands.plains").text("lands.grove").text("lands.highlands").text("lands.basin").with(link("beyond_ores")).with(link("beyond_blocks"));
+        entry(beyond, "beyond_ores", Icon.of(ModItems.RAW_ARCANIUM.get())).with(row(BeyondBlocks.ARCANIUM_ORE.get(), ModItems.RAW_ARCANIUM.get(), ModItems.ARCANIUM_INGOT.get())).text("beyond_ores.arcanium")
+                .with(row(BeyondBlocks.AETHERIUM_ORE.get(), ModItems.RAW_AETHERIUM.get(), ModItems.AETHERIUM_INGOT.get())).text("beyond_ores.aetherium").text("beyond_ores.use");
+        entry(beyond, "beyond_blocks", Icon.of(BeyondBlocks.ASTRAL_SAPLING.get())).with(row(BeyondBlocks.ARCANE_STONE.get(), BeyondBlocks.ARCANE_STONE_BRICKS.get(), BeyondBlocks.POLISHED_ARCANE_STONE.get(), BeyondBlocks.VOIDSTONE.get(), BeyondBlocks.VOIDSTONE_BRICKS.get()))
+                .text("beyond_blocks").with(row(BeyondBlocks.ASTRAL_LOG.get(), BeyondBlocks.ASTRAL_PLANKS.get(), BeyondBlocks.ASTRAL_SAPLING.get(), BeyondBlocks.STARBLOOM.get(), BeyondBlocks.TWILIGHT_FERN.get())).text("beyond_blocks.wood")
+                .with(row(BeyondBlocks.ARCANE_CRYSTAL_CLUSTER.get(), ModItems.ARCANE_SHARD.get(), BeyondBlocks.ARCANE_CRYSTAL_BLOCK.get())).text("beyond_blocks.crystal");
+    }
 
     /**
      * The secret section: outside creative, absent until the reader knows one of its spells, and then without a word about the others.
